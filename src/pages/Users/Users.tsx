@@ -68,6 +68,12 @@ export default function Users() {
           <Button variant="contained" disabled>
             Users
           </Button>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("/users/assessment-results")}
+          >
+            Assessment results
+          </Button>
           <Button variant="outlined" onClick={() => navigate("/profiles")}>
             Profiles
           </Button>

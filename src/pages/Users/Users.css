@@ -16,3 +16,94 @@
   gap: 6px;
   margin-top: 4px;
 }
+
+.assessment-dossier {
+  display: grid;
+  gap: 14px;
+}
+
+.assessment-dossier__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.assessment-dossier__stat h2 {
+  margin: 0.15rem 0;
+  font-size: 1.65rem;
+}
+
+.assessment-dossier__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.assessment-dossier__brief {
+  margin: 0.4rem 0 0;
+  line-height: 1.55;
+  font-size: 1.02rem;
+}
+
+.assessment-dossier__meta {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary, #6b7280);
+  font-size: 0.92rem;
+}
+
+.assessment-dossier__sales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.assessment-dossier__sale-card {
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--surface, #fff) 92%, #f8fafc);
+}
+
+.assessment-dossier__sale-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.assessment-dossier__pitch {
+  margin: 0.55rem 0 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary, #111827);
+}
+
+.assessment-dossier__answers,
+.assessment-dossier__history {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.assessment-dossier__answer-row,
+.assessment-dossier__history-row {
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  padding-top: 10px;
+}
+
+.assessment-dossier__history-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .assessment-dossier__stats,
+  .assessment-dossier__grid,
+  .assessment-dossier__sales {
+    grid-template-columns: 1fr;
+  }
+}

@@ -175,6 +175,7 @@ export default function StoreProductEditor() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState(initialCategory);
   const [supplementTypeId, setSupplementTypeId] = useState("");
+  const [assessmentTagsText, setAssessmentTagsText] = useState("");
   const [supplementTypes, setSupplementTypes] = useState<
     { id: string; label: string; status?: string }[]
   >([]);
@@ -259,6 +260,11 @@ export default function StoreProductEditor() {
     setCategory(product.category || "supper_foods");
     setSupplementTypeId(
       String(product.supplementTypeId || product.supplementType?.id || "")
+    );
+    setAssessmentTagsText(
+      Array.isArray(product.assessmentTags)
+        ? product.assessmentTags.map(String).filter(Boolean).join(", ")
+        : ""
     );
     setStatus(product.status || "published");
     setCurrency(product.currency || "PKR");
@@ -445,6 +451,12 @@ export default function StoreProductEditor() {
       description: isSupplement ? shortDescription.trim() : description.trim(),
       category,
       supplementTypeId: isSupplement ? supplementTypeId || null : null,
+      assessmentTags: isSupplement
+        ? assessmentTagsText
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : [],
       status,
       currency,
       badgeText: badgeText.trim(),
@@ -684,6 +696,14 @@ export default function StoreProductEditor() {
                   </MenuItem>
                 ))}
             </TextField>
+            <TextField
+              label="Assessment tags"
+              value={assessmentTagsText}
+              onChange={(e) => setAssessmentTagsText(e.target.value)}
+              fullWidth
+              placeholder="energy, sleep, stress, foundation"
+              helperText="Comma-separated. Used by the supplements assessment to recommend this product."
+            />
             <TextField
               label="Description"
               value={shortDescription}

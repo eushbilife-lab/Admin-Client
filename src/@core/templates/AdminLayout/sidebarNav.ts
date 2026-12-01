@@ -35,6 +35,8 @@ import {
   MdViewModule,
   MdDescription,
   MdChat,
+  MdQuiz,
+  MdListAlt,
 } from "react-icons/md";
 import type { IconType } from "react-icons";
 
@@ -183,6 +185,22 @@ export const sidebarGroups: NavGroup[] = [
         roles: ["admin"],
         keywords: "vitamin mineral protein supplement type",
         hint: "Types used on the supplement form",
+      },
+      {
+        label: "Assessment questions",
+        path: "/store/assessment-questions",
+        icon: MdQuiz,
+        roles: ["admin"],
+        keywords: "assessment quiz questions answers tags persona",
+        hint: "Questions for the supplements assessment",
+      },
+      {
+        label: "Assessment catalog",
+        path: "/store/assessment-catalog",
+        icon: MdListAlt,
+        roles: ["admin"],
+        keywords: "assessment recommend catalog buy market tags",
+        hint: "Supplements the quiz can recommend",
       },
       {
         label: "Products",
@@ -420,6 +438,15 @@ export const sidebarGroups: NavGroup[] = [
         keywords: "profiles nutrition bmi household family",
         hint: "Nutrition profiles",
       },
+      {
+        label: "Assessment results",
+        path: "/users/assessment-results",
+        icon: MdFactCheck,
+        roles: ["admin"],
+        keywords: "assessment quiz results supplements persona plan",
+        hint: "Quiz plans per member",
+      },
+
       {
         label: "Dietitians",
         path: "/dietitians",

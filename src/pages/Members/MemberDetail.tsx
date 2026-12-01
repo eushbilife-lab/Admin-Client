@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Button } from "@mui/material";
+import { Button, Skeleton } from "@mui/material";
 import CircleLoader from "@core/basic-components/CircleLoader";
 import { useAppDispatch, useAppSelector } from "redux/hooks";
 import UserService from "services/user.service";
@@ -11,6 +11,8 @@ import ToasterService from "utils/toaster.util";
 import SuperAdminBlock from "@core/api-components/SuperAdminBlock";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import { MODAL, modalActions } from "redux/slices/modal";
+import { useGetUserAssessmentDossierQuery } from "redux/api/assessment/assessmentResultApi";
+import AssessmentInsightPanel from "pages/Users/AssessmentInsightPanel";
 import "pages/Users/Users.css";
 
 function MacroRow({
@@ -44,6 +46,10 @@ export default function MemberDetail() {
   const nutrition = user?.nutrition || user?.profiles?.[0];
   const profiles = user?.profiles || (nutrition ? [nutrition] : []);
   const [busy, setBusy] = useState(false);
+  const {
+    data: assessmentDossier,
+    isLoading: assessmentLoading,
+  } = useGetUserAssessmentDossierQuery(id || "", { skip: !id });
 
   useEffect(() => {
     if (id) UserService.getUser(id, dispatch);
@@ -216,6 +222,46 @@ export default function MemberDetail() {
               />
             </section>
           </div>
+
+          <section className="member-panel">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 8,
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 12,
+              }}
+            >
+              <h2 style={{ margin: 0 }}>Assessment dossier</h2>
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => navigate("/users/assessment-results")}
+              >
+                All results
+              </Button>
+            </div>
+            {assessmentLoading ? (
+              <Skeleton variant="rounded" height={220} />
+            ) : (
+              <AssessmentInsightPanel
+                dossier={
+                  assessmentDossier || {
+                    assessmentCount: 0,
+                    latest: null,
+                    aggregated: { goals: [], conditions: [] },
+                    history: [],
+                  }
+                }
+                compact
+                onOpenResult={(resultId) =>
+                  navigate(`/users/assessment-results/${resultId}`)
+                }
+              />
+            )}
+          </section>
 
           <section className="member-panel">
             <h2>Profiles in this household</h2>

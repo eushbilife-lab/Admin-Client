@@ -47,6 +47,16 @@ const StoreProducts = lazy(() => import("pages/Store/Products"));
 const StoreProductEditor = lazy(() => import("pages/Store/Products/StoreProductEditor"));
 const StoreCategories = lazy(() => import("pages/Store/Categories"));
 const StoreSupplementTypes = lazy(() => import("pages/Store/SupplementTypes"));
+const AssessmentQuestions = lazy(
+  () => import("pages/Store/AssessmentQuestions")
+);
+const AssessmentCatalog = lazy(() => import("pages/Store/AssessmentCatalog"));
+const AssessmentResults = lazy(
+  () => import("pages/Users/AssessmentResults")
+);
+const AssessmentResultDetail = lazy(
+  () => import("pages/Users/AssessmentResultDetail")
+);
 const StoreBanners = lazy(() => import("pages/Store/Banners"));
 const StoreBannerEditor = lazy(() => import("pages/Store/Banners/StoreBannerEditor"));
 const StoreOrders = lazy(() => import("pages/Store/Orders"));
@@ -128,6 +138,8 @@ export const private_routes: IRoute[] = [
   { path: "/recipes/:id", element: <RecipeEditor /> },
   { path: "/store/sections", element: <StoreCategories /> },
   { path: "/store/supplement-types", element: <StoreSupplementTypes /> },
+  { path: "/store/assessment-questions", element: <AssessmentQuestions /> },
+  { path: "/store/assessment-catalog", element: <AssessmentCatalog /> },
   { path: "/store/products", element: <StoreProducts /> },
   { path: "/store/products/new", element: <StoreProductEditor /> },
   { path: "/store/products/:id", element: <StoreProductEditor /> },
@@ -217,6 +229,11 @@ export const private_routes: IRoute[] = [
   { path: "/contacts", element: <Contacts /> },
   
   { path: "/users", element: <Users/> },
+  { path: "/users/assessment-results", element: <AssessmentResults /> },
+  {
+    path: "/users/assessment-results/:id",
+    element: <AssessmentResultDetail />,
+  },
   { path: "/profiles", element: <Profiles/> },
   { path: "/members/:id", element: <MemberDetail /> },
   { path: "/update-users/:id", element: <UpdateUsers/> },
