@@ -21,6 +21,7 @@ export default function UpdateFoodTypeForm() {
         row.description || row.en?.description || row.ar?.description || ""
       )
     );
+    dispatch(change(form, "imageUrl", row.imageUrl || ""));
   }, [data, dispatch]);
 
   return null;

@@ -11,9 +11,12 @@ const TITLES: Record<string, [string, string]> = {
   food_concern: ["Add food type / interest", "Update food type / interest"],
   diet: ["Add diet", "Update diet"],
   target: ["Add goal", "Update goal"],
+  additional_goal: ["Add additional goal", "Update additional goal"],
   exercise_level: ["Add activity level", "Update activity level"],
   health_issue: ["Add health issue", "Update health issue"],
   temporary_concerns: ["Add temporary concern", "Update temporary concern"],
+  addictive: ["Add addictive", "Update addictive"],
+  biggest_difference: ["Add biggest difference", "Update biggest difference"],
 };
 
 export default function AddFoodType() {
@@ -38,11 +41,12 @@ export default function AddFoodType() {
     if (!name) return ToasterService.showError("Name is required");
 
     const description = String(values?.description || "").trim();
-    const data = {
+    const data: Record<string, unknown> = {
       name,
       description,
       type,
       status: values.status === true ? "active" : "inactive",
+      imageUrl: String(values?.imageUrl || "").trim(),
       en: { ...(values.en || {}), name },
       ar: { ...(values.ar || {}), name },
     };

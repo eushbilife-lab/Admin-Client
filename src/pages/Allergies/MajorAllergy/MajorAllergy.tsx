@@ -11,6 +11,7 @@ import TableWrapper from "@core/templates/TableWrapper";
 import Button from "@core/basic-components/Button";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Box,
   Pagination,
   Table,
   TableBody,
@@ -119,7 +120,7 @@ export default function MajorAllergy() {
         <TableContainer>
           <Table aria-label="Allergen categories" sx={adminTableSx}>
             <TableLoadingWrapper
-              coloumns={3}
+              coloumns={4}
               loading={loading}
               length={visible.length}
               message={
@@ -130,6 +131,7 @@ export default function MajorAllergy() {
             >
               <TableHead>
                 <TableRow>
+                  <StyledTableCell>{t("Image")}</StyledTableCell>
                   <StyledTableCell>{t("Name")}</StyledTableCell>
                   <StyledTableCell>{t("Status")}</StyledTableCell>
                   <StyledTableCellAction>{t("Action")}</StyledTableCellAction>
@@ -138,6 +140,30 @@ export default function MajorAllergy() {
               <TableBody>
                 {visible.map((item: any) => (
                   <StyledTableRow key={item?._id}>
+                    <StyledTableCell>
+                      {String(item?.imageUrl || "").trim() ? (
+                        <Box
+                          component="img"
+                          src={item.imageUrl}
+                          alt=""
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: 1,
+                            objectFit: "cover",
+                            display: "block",
+                            bgcolor: "var(--surface-muted, #f3f4f6)",
+                          }}
+                        />
+                      ) : (
+                        <Typography
+                          variant="caption"
+                          sx={{ color: "var(--text-tertiary)" }}
+                        >
+                          —
+                        </Typography>
+                      )}
+                    </StyledTableCell>
                     <StyledTableCell>
                       <Typography variant="body2" fontWeight={600}>
                         {rowName(item)}

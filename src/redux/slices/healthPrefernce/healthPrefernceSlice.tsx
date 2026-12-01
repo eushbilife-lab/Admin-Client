@@ -33,8 +33,11 @@ const initialState: healthPrefernceState = {
   food_concern: initialHealthPreference,
   diet: initialHealthPreference,
   target: initialHealthPreference,
+  additional_goal: initialHealthPreference,
   exercise_level: initialHealthPreference,
   temporary_concerns: initialHealthPreference,
+  addictive: initialHealthPreference,
+  biggest_difference: initialHealthPreference,
 };
 
 export const healthPrefernceSlice = createSlice({

@@ -31,6 +31,15 @@ const SECTIONS: {
       "What the member wants to achieve — lose, maintain, or gain. Drives calorie and macro targets.",
   },
   {
+    path: "/additional-goals",
+    type: "additional_goal",
+    label: "Additional goal",
+    addLabel: "Add additional goal",
+    emptyMessage: "No additional goals yet.",
+    blurb:
+      "Secondary goals shown separately in the app (no image). Fetched via GET /api/v1/user/additional-goals.",
+  },
+  {
     path: "/food-interest",
     type: "food_concern",
     label: "Food Interest",
@@ -65,6 +74,24 @@ const SECTIONS: {
     emptyMessage: "No health issues yet.",
     blurb:
       "Ongoing conditions (diabetes, hypertension, etc.) that inform safer food recommendations.",
+  },
+  {
+    path: "/addictives",
+    type: "addictive",
+    label: "Addictive",
+    addLabel: "Add addictive",
+    emptyMessage: "No addictives yet.",
+    blurb:
+      "Habits / substances members may want to reduce (smoking, sugar, caffeine, etc.). Fetched via GET /api/v1/user/addictives.",
+  },
+  {
+    path: "/biggest-differences",
+    type: "biggest_difference",
+    label: "Biggest difference",
+    addLabel: "Add biggest difference",
+    emptyMessage: "No biggest differences yet.",
+    blurb:
+      "What would make the biggest difference for the member. Fetched via GET /api/v1/user/biggest-differences.",
   },
 ];
 

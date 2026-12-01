@@ -27,6 +27,13 @@ export const PREFERENCE_FORM_COPY: Record<string, PreferenceFormCopy> = {
     descriptionHint:
       "Short guidance for this goal — calorie and macro targets use this choice.",
   },
+  additional_goal: {
+    nameLabel: "Additional goal name",
+    nameHint: "e.g. Improve energy, Better sleep, Reduce sugar",
+    descriptionLabel: "Description",
+    descriptionHint:
+      "Secondary goal shown in its own list in the app (no image).",
+  },
   food_concern: {
     nameLabel: "Food type / interest name",
     nameHint: "e.g. High protein, Organic, Low sugar, Gluten-free",
@@ -54,6 +61,20 @@ export const PREFERENCE_FORM_COPY: Record<string, PreferenceFormCopy> = {
     descriptionLabel: "Description",
     descriptionHint:
       "Condition used on member profiles when filtering or advising on food choices.",
+  },
+  addictive: {
+    nameLabel: "Addictive name",
+    nameHint: "e.g. Smoking, Sugar, Caffeine, Alcohol",
+    descriptionLabel: "Description",
+    descriptionHint:
+      "Habit or substance the member may want to cut back on.",
+  },
+  biggest_difference: {
+    nameLabel: "Biggest difference name",
+    nameHint: "e.g. More energy, Better sleep, Fit into clothes",
+    descriptionLabel: "Description",
+    descriptionHint:
+      "What would make the biggest positive difference for this member.",
   },
 };
 

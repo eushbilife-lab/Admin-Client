@@ -11,6 +11,7 @@ import TableWrapper from "@core/templates/TableWrapper";
 import Button from "@core/basic-components/Button";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Box,
   IconButton,
   Pagination,
   Table,
@@ -46,12 +47,15 @@ type Props = {
   blurb?: string;
 };
 
+const IMAGE_TYPES = new Set(["target", "diet"]);
+
 export default function PreferenceTable({
   type,
   addLabel,
   emptyMessage,
   blurb,
 }: Props) {
+  const showImage = IMAGE_TYPES.has(type);
   const dispatch = useAppDispatch();
   const { refresh, refreshLoader } = useAppSelector(
     (state) => state.healthPreference
@@ -136,7 +140,7 @@ export default function PreferenceTable({
         <TableContainer>
           <Table aria-label={addLabel} sx={adminTableSx}>
             <TableLoadingWrapper
-              coloumns={4}
+              coloumns={showImage ? 5 : 4}
               loading={!!loading}
               length={visible.length}
               message={
@@ -147,6 +151,7 @@ export default function PreferenceTable({
             >
               <TableHead>
                 <TableRow>
+                  {showImage ? <StyledTableCell>Image</StyledTableCell> : null}
                   <StyledTableCell>Name</StyledTableCell>
                   <StyledTableCell>Description</StyledTableCell>
                   <StyledTableCell>Status</StyledTableCell>
@@ -157,8 +162,35 @@ export default function PreferenceTable({
                 {visible.map((item: any) => {
                   const description =
                     item.description || item.en?.description || "";
+                  const imageUrl = String(item.imageUrl || "").trim();
                   return (
                     <StyledTableRow key={item._id}>
+                      {showImage ? (
+                        <StyledTableCell>
+                          {imageUrl ? (
+                            <Box
+                              component="img"
+                              src={imageUrl}
+                              alt=""
+                              sx={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: 1,
+                                objectFit: "cover",
+                                display: "block",
+                                bgcolor: "var(--surface-muted, #f3f4f6)",
+                              }}
+                            />
+                          ) : (
+                            <Typography
+                              variant="caption"
+                              sx={{ color: "var(--text-tertiary)" }}
+                            >
+                              —
+                            </Typography>
+                          )}
+                        </StyledTableCell>
+                      ) : null}
                       <StyledTableCell>
                         <Typography variant="body2" fontWeight={600}>
                           {rowName(item) || "Untitled"}

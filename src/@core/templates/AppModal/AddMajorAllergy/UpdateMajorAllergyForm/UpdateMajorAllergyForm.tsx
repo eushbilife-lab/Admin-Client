@@ -9,9 +9,10 @@ export default function UpdateMajorAllergyForm() {
   const data = useAppSelector((state) => state.modal.data);
   useEffect(() => {
     if (!data?.data || Object.keys(data?.data).length === 0) return;
-    const { en, status, ar } = data?.data;
+    const { en, status, imageUrl } = data?.data;
     dispatch(change(form, "status", status == "active" ? true : false));
     dispatch(change(form, "en.name", localizedData({ en: en?.name }) || ""));
+    dispatch(change(form, "imageUrl", imageUrl || ""));
   }, [data, dispatch]);
 
   return null;

@@ -7,8 +7,11 @@ export enum healthPrefernceValues {
   food_concern = "food_concern",
   diet = "diet",
   target = "target",
+  additional_goal = "additional_goal",
   exercise_level = "exercise_level",
   temporary_concerns = "temporary_concerns",
+  addictive = "addictive",
+  biggest_difference = "biggest_difference",
 }
 export type healthPrefernceType = keyof typeof healthPrefernceValues;
 

@@ -28,6 +28,7 @@ export default function AddMajorAllergy() {
     values = { ...values, ar: { ...(values.ar || {}), name: enName } };
     let data = { ...values };
     data.status = data.status === true ? "active" : "inactive";
+    data.imageUrl = String(values?.imageUrl || "").trim();
     if (id) {
       allergyService.updateMajor(id, data,dispatch);
     } else {
