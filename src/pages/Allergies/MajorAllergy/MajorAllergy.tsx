@@ -73,11 +73,11 @@ export default function MajorAllergy() {
   return (
     <>
       <CatalogToolbar
-        hint="Major allergen groups (milk, eggs, nuts…) used on labels and member safety profiles."
+        hint="Peanuts, milk, eggs, and the other allergies shown to members."
         search={listQuery.searchInput}
         onSearchChange={listQuery.setSearch}
-        searchPlaceholder="Search category… (⌘K)"
-        searchAriaLabel="Search allergen categories"
+        searchPlaceholder="Search allergy… (⌘K)"
+        searchAriaLabel="Search allergies"
         sort={sort}
         onSortChange={(v) => setSort(v as NameSort)}
         sortOptions={[
@@ -110,7 +110,7 @@ export default function MajorAllergy() {
               )
             }
           >
-            {t("Add Category")}
+            {t("Add allergy")}
           </Button>
         }
       />
@@ -118,15 +118,15 @@ export default function MajorAllergy() {
         refreshing={refreshLoader}
       >
         <TableContainer>
-          <Table aria-label="Allergen categories" sx={adminTableSx}>
+          <Table aria-label="Allergies" sx={adminTableSx}>
             <TableLoadingWrapper
               coloumns={4}
               loading={loading}
               length={visible.length}
               message={
                 listQuery.debouncedSearch || listQuery.status !== "all"
-                  ? "No categories match your search or filters."
-                  : t("No category currently available")
+                  ? "No allergies match your search or filters."
+                  : t("No allergy currently available")
               }
             >
               <TableHead>

@@ -3,12 +3,13 @@ import { change } from "redux-form";
 import { useEffect } from "react";
 import draftProductService from "services/draftProduct.service";
 import productService from "services/product.service";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { optionId, optionLabel } from "utils/selectOption.util";
 
 export default function UpdateProductForm() {
   const form = "AddProductForm";
   const { id } = useParams();
+  const classic = /\/(add|update)-catalog-2/.test(useLocation().pathname);
   const [searchParams] = useSearchParams();
   const isDraft = searchParams.get("isDraft") === "true";
   const dispatch = useAppDispatch();
@@ -39,12 +40,18 @@ export default function UpdateProductForm() {
       return { value, label: optionLabel(field, "") };
     };
 
+    const levelText = (field: any) => {
+      if (field == null || field === "") return "";
+      if (typeof field === "string") return /^[a-f0-9]{24}$/i.test(field) ? "" : field;
+      return field.en?.name || field.name || field.label || "";
+    };
+
     const mapLevels = (levels: any) =>
       levels
         ? Object.fromEntries(
             ["level1_id", "level2_id", "level3_id", "level4_id"].map((level) => [
               level,
-              mapField(levels[level]),
+              levelText(levels[level]),
             ])
           )
         : {};
@@ -104,18 +111,29 @@ export default function UpdateProductForm() {
           : null,
       manufacturer: productData.manufacturer,
       productionCountry: productData.productionCountry,
-      foodType:
-        productData?.foodType?.length > 0
-          ? productData.foodType.map((item: any) => mapField(item)).filter(Boolean)
-          : null,
-      ingredients:
-        productData?.ingredients?.map((item: any) => ({
-          value: item._id || item.value || item.ingredientCode || "",
-          ingredientDescription:
-            item.ingredientDescription || item.name || "",
-          ingredientContent: item.ingredientContent || item.content || "",
-          ingredientCode: item.ingredientCode || item.code || "",
-        })) || [],
+      foodType: Array.isArray(productData?.foodType)
+        ? productData.foodType
+            .map((item: any) => item?.name || item?.label || item?.en?.name || "")
+            .filter(Boolean)
+            .join(", ")
+        : productData?.foodType || "",
+      ingredients: classic
+        ? (productData?.ingredients || []).map((item: any) => ({
+            ingredientDescription: item.ingredientDescription || item.name || "",
+            ingredientContent: item.ingredientContent || item.content || "",
+            ingredientCode: item.ingredientCode || item.code || "",
+          }))
+        : (productData?.ingredients || [])
+            .map((item: any) => {
+              const name = item.ingredientDescription || item.name || "";
+              const content = item.ingredientContent || item.content || "";
+              return content ? `${name} (${content}%)` : name;
+            })
+            .filter(Boolean)
+            .join(", "),
+      allergens: productData.allergens || "",
+      traces: productData.traces || "",
+      foodCategories: productData.foodCategories || "",
       processingLevel:
         productData?.processingLevel?.label &&
         productData?.processingLevel?.value
@@ -127,12 +145,15 @@ export default function UpdateProductForm() {
       fruitsVegNutsPercent: productData.fruitsVegNutsPercent,
       HNSSProductCategory: mapHnss(productData?.HNSSProductCategory),
       carbsCount: productData.carbsCount,
-      FOPLcertificates:
-        productData?.FOPLcertificates?.map((item: any) => ({
-          label: item.label,
-          value: item.value,
-          url: item.url,
-        })) || [],
+      FOPLcertificates: (productData?.FOPLcertificates || []).map((item: any) =>
+        typeof item === "string"
+          ? { label: item, value: item }
+          : {
+              label: item.label || item.value || "",
+              value: item.value || item.label || "",
+              url: item.url || "",
+            }
+      ),
       nf: mapNutritionFacts(productData.nf || []),
     };
 

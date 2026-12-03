@@ -6,8 +6,9 @@ export const localizedData = (data?: { en?: any; ar?: any } | string) => {
   return "";
 };
 
-export const englishName = (item?: { en?: { name?: string }; name?: string } | null) => {
+export const englishName = (item?: { en?: { name?: string }; name?: string } | string | null) => {
   if (!item) return "";
+  if (typeof item === "string") return /^[a-f0-9]{24}$/i.test(item) ? "" : item;
   return item.en?.name || item.name || "";
 };
 

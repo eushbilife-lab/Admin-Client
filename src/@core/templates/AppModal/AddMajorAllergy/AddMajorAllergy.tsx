@@ -39,7 +39,7 @@ export default function AddMajorAllergy() {
   return (
     <div>
       {loading && <CircleLoader />}
-      <h3>{!id ? t("Add Category") : t("Update Category")}</h3>
+      <h3>{!id ? t("Add allergy") : t("Update allergy")}</h3>
       <AddMajorAllergyForm onSubmit={handleSubmit} />
       {id && <UpdateMajorAllergyForm />}
     </div>

@@ -63,6 +63,7 @@ export const baseApi = createApi({
     "DraftProduct",
     "Image",
     "Review",
+    "AppReview",
     "Score",
     "Level1",
     "Level2",

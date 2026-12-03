@@ -3,21 +3,17 @@ import type { ReduxFormField } from "@core/redux-fields/ReduxFormFields/index";
 import SelectRdaInProduct from "@core/api-components/SelectRdaInProduct";
 import ReduxFieldArray from "@core/redux-fields/ReduxFieldArray";
 import CheckBoxRedux from "@core/redux-fields/CheckboxRedux";
-import SelectLevel1 from "@core/api-components/SelectLevel1";
-import SelectLevel2 from "@core/api-components/SelectLevel2";
-import SelectLevel3 from "@core/api-components/SelectLevel3";
-import SelectLevel4 from "@core/api-components/SelectLevel4";
 import InputRedux from "@core/redux-fields/InputRedux";
+import SelectBrand from "@core/api-components/SelectBrand";
+import SelectManufacturer from "@core/api-components/SelectManufacturer";
+import ProductIngredientsField from "@core/api-components/ProductIngredientsField";
+import SelectCertificate from "@core/api-components/SelectCertificate";
+import CertificateField from "./CertificateField";
 import { required } from "utils/validate.util";
 import { digitOrFloat, digits } from "utils/normalize.util";
-import SelectFoodConcern from "@core/api-components/SelectFoodConcern/SelectFoodConcern";
-import SelectCertificate from "@core/api-components/SelectCertificate";
 import SelectProcessingLevel from "@core/api-components/SelectProcessingLevel";
 import SelectUOM from "@core/api-components/SelectUOM";
 import SelectHNSSProductCategory from "@core/api-components/SelectHNSSProductCategory";
-import ProductIngredientsField from "@core/api-components/ProductIngredientsField";
-import SelectBrand from "@core/api-components/SelectBrand";
-import SelectManufacturer from "@core/api-components/SelectManufacturer";
 export { default } from "./AddProductForm";
 
 
@@ -40,78 +36,18 @@ export const fields = (userRole: string): ReduxFormField[] => {
 };
 const levelCell = { xs: 12, sm: 6, md: 3 };
 
-export const levelFields = (isDraft: boolean): ReduxFormField[] => {
-  const requiredFields = [
-    {
-      name: "level1_id",
-      label: "Level 1",
-      component: SelectLevel1,
-      validate: [required],
-      cellProps: levelCell,
-    },
-    {
-      name: "level2_id",
-      label: "Level 2",
-      component: SelectLevel2,
-      cascadeParent: "level1_id",
-      validate: [required],
-      cellProps: levelCell,
-    },
-    {
-      name: "level3_id",
-      label: "Level 3",
-      component: SelectLevel3,
-      cascadeParent: "level2_id",
-      validate: [required],
-      cellProps: levelCell,
-    },
-    {
-      name: "level4_id",
-      label: "Level 4",
-      component: SelectLevel4,
-      cascadeParent: "level3_id",
-      validate: [required],
-      cellProps: levelCell,
-    },
-  ];
-
-  const simpleFields = [
-    {
-      name: "level1_id",
-      label: "Level 1",
-      component: SelectLevel1,
-      cellProps: levelCell,
-    },
-    {
-      name: "level2_id",
-      label: "Level 2",
-      component: SelectLevel2,
-      cascadeParent: "level1_id",
-      cellProps: levelCell,
-    },
-    {
-      name: "level3_id",
-      label: "Level 3",
-      component: SelectLevel3,
-      cascadeParent: "level2_id",
-      cellProps: levelCell,
-    },
-    {
-      name: "level4_id",
-      label: "Level 4",
-      component: SelectLevel4,
-      cascadeParent: "level3_id",
-      cellProps: levelCell,
-    },
-  ];
-
-  return isDraft === true ? simpleFields : requiredFields;
-};
+export const levelFields = (_isDraft: boolean): ReduxFormField[] => [
+  { name: "level1_id", label: "Level 1", component: InputRedux, cellProps: levelCell },
+  { name: "level2_id", label: "Level 2", component: InputRedux, cellProps: levelCell },
+  { name: "level3_id", label: "Level 3", component: InputRedux, cellProps: levelCell },
+  { name: "level4_id", label: "Level 4", component: InputRedux, cellProps: levelCell },
+];
 const detailCell = { xs: 12, sm: 6, md: 4, lg: 3 };
 
 export const productCardFields = (
   t: (key: string) => string,
-  isDraft: boolean
+  isDraft: boolean,
+  classic = false
 ): ReduxFormField[] => {
   const requiredFields = [
     {
@@ -124,12 +60,9 @@ export const productCardFields = (
     {
       name: "brand",
       label: "Brand",
-      component: SelectBrand,
+      component: InputRedux,
       validate: [required],
       cellProps: detailCell,
-      InputProps: {
-        helperText: "From Brands & makers. Add a new brand if it is missing.",
-      },
     },
     {
       name: "productName",
@@ -141,6 +74,12 @@ export const productCardFields = (
     {
       name: "attribute_01_Flavour",
       label: "Flavour",
+      component: InputRedux,
+      cellProps: detailCell,
+    },
+    {
+      name: "foodType",
+      label: "Food type",
       component: InputRedux,
       validate: [required],
       cellProps: detailCell,
@@ -192,12 +131,9 @@ export const productCardFields = (
     {
       name: "manufacturer",
       label: "Manufacturer",
-      component: SelectManufacturer,
+      component: InputRedux,
       validate: [required],
       cellProps: detailCell,
-      InputProps: {
-        helperText: "From Brands & makers. Add a new maker if it is missing.",
-      },
     },
     {
       name: "productionCountry",
@@ -207,35 +143,58 @@ export const productCardFields = (
       cellProps: detailCell,
     },
     {
+      name: "ingredients",
+      label: "Ingredients",
+      component: InputRedux,
+      validate: [required],
+      cellProps: { xs: 12 },
+    },
+    {
       name: "FOPLcertificates",
       label: "FOPL certificates",
-      component: SelectCertificate,
-      cellProps: { xs: 12, sm: 12, md: 6 },
-      ComboBoxProps: {
-        multiple: true,
-        options: [],
-      },
+      component: CertificateField,
+      cellProps: { xs: 12 },
+    },
+    {
+      name: "allergens",
+      label: "Allergens",
+      component: InputRedux,
+      cellProps: detailCell,
+    },
+    {
+      name: "traces",
+      label: "Traces",
+      component: InputRedux,
+      cellProps: detailCell,
+    },
+    {
+      name: "foodCategories",
+      label: "Categories",
+      component: InputRedux,
+      cellProps: detailCell,
     },
   ];
 
-  const simpleFields = requiredFields.map(({ validate, ...field }) => field);
+  const classicFields = classic
+    ? requiredFields.map((field) => {
+        if (field.name === "brand") return { ...field, component: SelectBrand };
+        if (field.name === "manufacturer") return { ...field, component: SelectManufacturer };
+        if (field.name === "ingredients") return { ...field, component: ProductIngredientsField };
+        if (field.name === "FOPLcertificates") {
+          return { ...field, component: SelectCertificate, multiple: true };
+        }
+        return field;
+      })
+    : requiredFields;
 
-  return isDraft ? simpleFields : requiredFields;
+  const simpleFields = classicFields.map(({ validate, ...field }) => field);
+
+  return isDraft ? simpleFields : classicFields;
 };
 const scoreCell = { xs: 12, sm: 6, md: 4 };
 
 export const productPreferenceFields = (isDraft: boolean): ReduxFormField[] => {
   const requiredFields = [
-    {
-      name: "foodType",
-      label: "Food type",
-      validate: [required],
-      component: SelectFoodConcern,
-      cellProps: { xs: 12, sm: 12, md: 6 },
-      InputProps: {
-        helperText: "Product tags such as high protein, organic, or low sugar.",
-      },
-    },
     {
       name: "processingLevel",
       label: "Processing level",
@@ -280,25 +239,6 @@ export const productPreferenceFields = (isDraft: boolean): ReduxFormField[] => {
 
   return isDraft ? simpleFields : requiredFields;
 };
-export const ingredientFields = (isDraft: boolean): ReduxFormField[] => {
-  return [
-    {
-      name: "ingredients",
-      label: "Ingredients",
-      component: ProductIngredientsField,
-      validate: isDraft
-        ? undefined
-        : [
-            (value: any) =>
-              Array.isArray(value) && value.length > 0
-                ? undefined
-                : "Add at least one ingredient",
-          ],
-      cellProps: { md: 12 },
-    } as ReduxFormField,
-  ];
-};
-
 export const nutritionFields = (
   t: (key: string) => string,
   isDraft: boolean

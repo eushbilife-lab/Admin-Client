@@ -112,7 +112,7 @@ const EMPTY_LABS: NutritionLab[] = [
   { id: "nutrients", title: "Nutrients", blurb: "Energy, macros, micros", href: "/nutrient", count: 0, tone: "parrot" },
   { id: "scores", title: "Health scores", blurb: "Scoring models for foods", href: "/scores", count: 0, tone: "blue" },
   { id: "dynamics", title: "Pack labels", blurb: "FOPL, food type, units", href: "/dynamics", count: 0, tone: "yellow" },
-  { id: "allergies", title: "Allergens", blurb: "Major allergen groups", href: "/allergies", count: 0, tone: "red" },
+  { id: "allergies", title: "Allergies", blurb: "Allergy list", href: "/allergies", count: 0, tone: "red" },
   { id: "intolerance", title: "Intolerance", blurb: "Intolerance library", href: "/food-intolerance", count: 0, tone: "red" },
   { id: "reviews", title: "Product reviews", blurb: "Community feedback", href: "/reviews", count: 0, tone: "blue" },
   { id: "users", title: "Households", blurb: "App users and staff", href: "/users", count: 0, tone: "parrot" },

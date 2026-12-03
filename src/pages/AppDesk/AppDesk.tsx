@@ -72,8 +72,8 @@ const GROUPS = [
         icon: MdInventory2,
       },
       {
-        title: "Allergens",
-        copy: "Major and minor allergens flagged at scan time.",
+        title: "Allergies",
+        copy: "Allergies flagged at scan time.",
         href: "/allergies",
         icon: MdHealthAndSafety,
       },
@@ -126,6 +126,12 @@ const GROUPS = [
       },
       {
         title: "Reviews",
+        copy: "Quote cards and before/after photos shown in the app.",
+        href: "/app-reviews",
+        icon: MdStar,
+      },
+      {
+        title: "Product reviews",
         copy: "Community ratings that sit under the product in search and store.",
         href: "/reviews",
         icon: MdStar,

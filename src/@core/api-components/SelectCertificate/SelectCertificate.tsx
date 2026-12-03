@@ -10,5 +10,10 @@ export default function SelectCertificate(props: any) {
     imagesService.getOptions({ type: "product_certificate" }, dispatch);
   }, [dispatch]);
  
-  return <ComboBoxRedux {...props} options={certificateImages} />;
+  return (
+    <ComboBoxRedux
+      {...props}
+      options={Array.isArray(certificateImages) ? certificateImages : []}
+    />
+  );
 }

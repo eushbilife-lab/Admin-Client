@@ -112,8 +112,15 @@ export const sidebarGroups: NavGroup[] = [
         label: "Catalog",
         path: "/products",
         icon: MdViewList,
-        keywords: "products foods items nutrition",
-        hint: "All food products",
+        keywords: "products foods text scan api",
+        hint: "Typed foods and barcode scans",
+      },
+      {
+        label: "Catalog 2",
+        path: "/catalog-2",
+        icon: MdViewList,
+        keywords: "old form brand manufacturer ingredients certificates",
+        hint: "Foods picked from catalog pages",
       },
       {
         label: "Ingredients",
@@ -385,12 +392,12 @@ export const sidebarGroups: NavGroup[] = [
     blurb: "Allergens & intolerances",
     items: [
       {
-        label: "Allergens",
+        label: "Allergies",
         path: "/allergies",
         icon: MdHealthAndSafety,
         roles: ["admin"],
         keywords: "allergy peanut dairy gluten",
-        hint: "Major / minor allergies",
+        hint: "Allergy list",
       },
       {
         label: "Intolerance",
@@ -512,10 +519,18 @@ export const sidebarGroups: NavGroup[] = [
       },
       {
         label: "Reviews",
+        path: "/app-reviews",
+        icon: MdRateReview,
+        roles: ["admin"],
+        keywords: "reviews testimonials before after stars quote",
+        hint: "Quote and before/after cards",
+      },
+      {
+        label: "Product reviews",
         path: "/reviews",
         icon: MdRateReview,
         roles: ["admin"],
-        keywords: "ratings feedback",
+        keywords: "ratings feedback product",
         hint: "Product reviews",
       },
       {

@@ -6,17 +6,15 @@ import {
   productCardFields,
   fields,
   productPreferenceFields,
-  ingredientFields,
   nutritionFields,
 } from ".";
 import { CircularProgress } from "@mui/material";
 import { change, reduxForm } from "redux-form";
 import BlockComponent from "@core/api-components/BlockComponent";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import MeasurementScaleService from "services/measurementScale.service";
-import dynamicService from "services/dynamic.service";
 import processingLevelService from "services/processingLevel.service";
 import { FormSection } from "utils/FormSection";
 import { field as imageFields } from "../AddProductImage";
@@ -26,6 +24,7 @@ import "../AddProduct.css";
 function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
   const form = "AddProductForm";
   const { id } = useParams();
+  const classic = /\/(add|update)-catalog-2/.test(useLocation().pathname);
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const userRole = useAppSelector((state) => state.auth?.user?.role);
@@ -37,11 +36,6 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
 
   useEffect(() => {
     MeasurementScaleService.getOptions({ type: "uom" }, dispatch);
-    dynamicService.getOptions({ type: "brand", status: "active" }, dispatch);
-    dynamicService.getOptions(
-      { type: "manufacturer", status: "active" },
-      dispatch
-    );
     processingLevelService.getOptions(dispatch);
   }, [dispatch]);
 
@@ -61,7 +55,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
           <div className="add-food__intro">
             <p className="add-food__intro-copy">
               {id
-                ? "Update the label details below. Categories cascade — pick Level 1 first."
+                ? "Update the label details below."
                 : "Fill the sections in order. Required fields are marked when you submit."}
             </p>
             <div className="add-food__status">
@@ -71,7 +65,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
         ) : (
           <div className="add-food__intro">
             <p className="add-food__intro-copy">
-              Fill the sections in order. Categories cascade — pick Level 1 first.
+              Fill the sections in order.
             </p>
           </div>
         )}
@@ -79,15 +73,19 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
         <FormSection
           step={1}
           title="Category"
-          hint="Choose aisle → category → sub-category → nest. Each level unlocks the next."
+          hint="Category names from the pack or the world API. Broadest first."
           fields={levelFields(isDraft)}
         />
 
         <FormSection
           step={2}
           title="Product details"
-          hint="Barcode, brand, name, weight, and serving size as printed on pack."
-          fields={productCardFields(t, isDraft)}
+          hint={
+            classic
+              ? "Pick brand, manufacturer, ingredients, and certificates from their catalog pages."
+              : "Barcode, brand, name, weight, and serving size as printed on pack."
+          }
+          fields={productCardFields(t, isDraft, classic)}
         />
 
         <FormSection
@@ -97,16 +95,9 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
           fields={productPreferenceFields(isDraft)}
         />
 
-        <FormSection
-          step={4}
-          title="Ingredients"
-          hint="Search the dictionary, add chips, and set content % where needed."
-          fields={ingredientFields(isDraft)}
-        />
-
         {!id ? (
           <FormSection
-            step={5}
+            step={4}
             title="Photos"
             hint="Drop clear pack shots here. Up to 5 images — you can add more on the Media tab after saving."
             fields={imageFields}
@@ -114,7 +105,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
         ) : null}
 
         <FormSection
-          step={id ? 5 : 6}
+          step={id ? 4 : 5}
           title="Nutrition facts"
           hint="Per-serving values from the label. Calories and key macros are pre-listed."
           fields={nutritionFields(t, isDraft)}
@@ -188,10 +179,6 @@ export default reduxForm({
   validate: (values: any) => {
     const errors: any = {};
     if (values.status === "draft") return errors;
-    if (!values.level1_id) errors.level1_id = "Required";
-    if (!values.level2_id) errors.level2_id = "Required";
-    if (!values.level3_id) errors.level3_id = "Required";
-    if (!values.level4_id) errors.level4_id = "Required";
     if (!values.weightUOM) errors.weightUOM = "Required";
     if (!values.servingUOM) errors.servingUOM = "Required";
     if (!values.HNSSProductCategory) errors.HNSSProductCategory = "Required";

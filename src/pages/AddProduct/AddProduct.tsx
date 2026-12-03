@@ -1,6 +1,6 @@
 import CircleLoader from "@core/basic-components/CircleLoader";
 import { useAppDispatch, useAppSelector } from "redux/hooks";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import nutritionService from "services/nutrition.service";
 import { nutritionActions } from "redux/slices/nutrition";
 import productService from "services/product.service";
@@ -37,6 +37,7 @@ function pendingUploads(value: unknown) {
 export default function AddProduct() {
   const form = "AddProductForm";
   const { id } = useParams();
+  const classic = /\/(add|update)-catalog-2/.test(useLocation().pathname);
   const [searchParams] = useSearchParams();
   const isDraft = searchParams.get("isDraft") === "true";
   const draftFlag = searchParams.get("isDraft");
@@ -118,6 +119,7 @@ export default function AddProduct() {
         isDraft: draftFlag,
       }),
       nf: formattedNF(values.nf),
+      ...(!id ? { catalogStyle: classic ? "classic" : "text" } : {}),
     };
     const files = pendingUploads(values.productImages);
 
@@ -130,14 +132,14 @@ export default function AddProduct() {
       const [ok] = await productService.update(id!, body, null, dispatch);
       if (!ok) return;
       await uploadNewImages(id!, files, product?.productImages || []);
-      navigate("/products");
+      navigate(classic ? "/catalog-2" : "/products");
       return;
     }
 
     const [ok, , created] = await productService.create(body, navigate, dispatch);
     if (!ok || !created?._id) return;
     await uploadNewImages(created._id, files, []);
-    navigate(`/update-product/${created._id}`);
+    navigate(classic ? `/update-catalog-2/${created._id}` : `/update-product/${created._id}`);
   };
 
   const handleMediaSubmit = useCallback(
@@ -167,13 +169,15 @@ export default function AddProduct() {
   return (
     <PageShell
       kicker="Catalog"
-      title={id ? "Edit food" : "Add food"}
+      title={id ? "Edit food" : classic ? "Add catalog 2" : "Add catalog"}
       subtitle={
         id
           ? "Keep label data accurate so scores and scans stay trustworthy."
-          : "Enter what is on the pack — categories, details, ingredients, then nutrition."
+          : classic
+            ? "Old form. Brand, manufacturer, ingredients, and certificates come from their own catalog pages."
+            : "Type what is on the pack — categories, details, ingredients, then nutrition."
       }
-      actions={<GoBack path="/products" title="Back to catalog" />}
+      actions={<GoBack path={classic ? "/catalog-2" : "/products"} title="Back to catalog" />}
     >
       {(loading || draftLoading) && <CircleLoader />}
       {id ? (

@@ -5,7 +5,7 @@ const STEPS = [
   { n: "01", title: "Nutrients", href: "/nutrient" },
   { n: "02", title: "Daily values", href: "/rda" },
   { n: "03", title: "Ingredients", href: "/ingredients" },
-  { n: "04", title: "Allergens", href: "/allergies" },
+  { n: "04", title: "Allergies", href: "/allergies" },
   { n: "05", title: "Catalog", href: "/products" },
   { n: "06", title: "Scan desk", href: "/scans" },
   { n: "07", title: "Scores", href: "/scores" },

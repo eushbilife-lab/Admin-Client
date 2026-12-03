@@ -16,7 +16,7 @@ import {
   useUpdateProductStatusMutation,
 } from "redux/api";
 import { productActions } from "redux/slices/product";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ProductFilters from "./ProductFilters";
 import PageShell from "@core/templates/PageShell";
 import StatusChip from "@core/templates/PageShell/StatusChip";
@@ -61,6 +61,7 @@ const TAB_META = [
 export default function Product() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const classic = useLocation().pathname.startsWith("/catalog-2");
   const [searchParams] = useSearchParams();
   const catalogQuery = searchParams.get("q")?.trim() || "";
   const userRole = useAppSelector((state) => state?.auth?.user?.role);
@@ -78,8 +79,8 @@ export default function Product() {
 
   const productQueryArgs = useMemo(() => {
     const base = activeTab === 0 ? { ...filters, status: undefined } : filters;
-    return base as Record<string, unknown>;
-  }, [activeTab, filters]);
+    return { ...base, catalog: classic ? "classic" : "text" } as Record<string, unknown>;
+  }, [activeTab, classic, filters]);
 
   const {
     data: productsData,
@@ -135,10 +136,12 @@ export default function Product() {
       navigate(
         activeTab === 2
           ? `/update-draftProduct/${item._id}?isDraft=true`
-          : `/update-product/${item._id}`
+          : classic
+            ? `/update-catalog-2/${item._id}`
+            : `/update-product/${item._id}`
       );
     },
-    [activeTab, navigate]
+    [activeTab, classic, navigate]
   );
 
   const renderRow = useCallback(
@@ -183,8 +186,9 @@ export default function Product() {
               <div className="catalog-food__text">
                 <div className="catalog-food__name">{item?.productName}</div>
                 <div className="catalog-food__sub">
-                  {[item?.brand, item?.manufacturer].filter(Boolean).join(" · ") ||
-                    "—"}
+                  {[item?.brand, item?.manufacturer, item?.flavour, item?.foodType]
+                    .filter(Boolean)
+                    .join(" · ") || "—"}
                 </div>
                 {item?.doc_number != null ? (
                   <div className="catalog-food__id">#{item.doc_number}</div>
@@ -402,13 +406,17 @@ export default function Product() {
   return (
     <PageShell
       kicker="Foods"
-      title="Catalog"
-      subtitle="Barcodes, nutrition facts, front-of-pack marks, and scoring-ready labels."
+      title={classic ? "Catalog 2" : "Catalog"}
+      subtitle={
+        classic
+          ? "Foods picked from the brand, ingredient, and certificate pages."
+          : "Foods typed in, including barcode scans from the world API."
+      }
       actions={
         <Button
           variant="contained"
           startIcon={<AddIcon />}
-          onClick={() => navigate("/add-product")}
+          onClick={() => navigate(classic ? "/add-catalog-2" : "/add-product")}
         >
           Add food
         </Button>

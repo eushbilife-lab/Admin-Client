@@ -85,7 +85,7 @@ export default function ComboBoxRedux({
     ...safeComboBoxProps
   } = ComboBoxProps || {};
 
-  const isMultiple = Boolean(safeComboBoxProps?.multiple);
+  const isMultiple = Boolean(safeComboBoxProps?.multiple || (rest as any)?.multiple);
   const resolvedOptions = Array.isArray(options) ? options : [];
   const resolvedValue = (() => {
     if (value === undefined || value === null || value === "") {
