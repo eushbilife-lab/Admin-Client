@@ -86,6 +86,7 @@ const Exercises = lazy(() => import("pages/Exercises"));
 const Brands = lazy(() => import("pages/Brands"));
 const Servings = lazy(() => import("pages/Servings"));
 const ProcessingLevels = lazy(() => import("pages/ProcessingLevels"));
+const FoodIntake = lazy(() => import("pages/FoodIntake"));
 const ScanDesk = lazy(() => import("pages/Scans"));
 const AppDesk = lazy(() => import("pages/AppDesk"));
 // const UpdateDynamics = lazy(() => import("../@core/templates/AppModal/AddIngredients"));
@@ -188,6 +189,7 @@ export const private_routes: IRoute[] = [
   { path: "/brands", element: <Brands /> },
   { path: "/servings", element: <Servings /> },
   { path: "/processing-levels", element: <ProcessingLevels /> },
+  { path: "/food-intake", element: <FoodIntake /> },
 
   { path: "/level1", element: <Level1 /> },
   { path: "/add-level1", element: <AddLevel1 /> },

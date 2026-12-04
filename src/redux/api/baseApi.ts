@@ -78,6 +78,7 @@ export const baseApi = createApi({
     "FoodIntolerance",
     "MeasurementScale",
     "ProcessingLevel",
+    "FoodIntake",
     "HnssProductCategory",
     "Exercise",
     "Recipe",

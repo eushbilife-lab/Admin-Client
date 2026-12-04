@@ -12,6 +12,7 @@ import {
   MdNotifications,
   MdHealthAndSafety,
   MdRestaurant,
+  MdFreeBreakfast,
   MdInventory2,
   MdAccountTree,
   MdFactCheck,
@@ -169,6 +170,21 @@ export const sidebarGroups: NavGroup[] = [
         keywords:
           "diet plan image upload mobile gallery pdf keto pcos maintain gain templates",
         hint: "Gallery, generated PDFs, day templates",
+      },
+    ],
+  },
+  {
+    id: "food-intake",
+    label: "Food Intake",
+    blurb: "Meals you log by calories",
+    items: [
+      {
+        label: "Food",
+        path: "/food-intake",
+        icon: MdFreeBreakfast,
+        roles: ["admin"],
+        keywords: "food intake calories breakfast lunch dinner snack ml g",
+        hint: "Add, update, and list foods",
       },
     ],
   },
