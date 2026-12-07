@@ -79,6 +79,7 @@ export const baseApi = createApi({
     "MeasurementScale",
     "ProcessingLevel",
     "FoodIntake",
+    "ExerciseIntake",
     "HnssProductCategory",
     "Exercise",
     "Recipe",
