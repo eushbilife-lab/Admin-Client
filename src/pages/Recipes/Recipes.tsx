@@ -12,6 +12,7 @@ import {
 import { recipeActions } from "redux/slices/recipe";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import ToasterService from "utils/toaster.util";
+import { difficultyLabel, displayCookTime, methodLabel } from "./recipeOptions";
 import "./Recipes.css";
 
 const STATUS_TONE: Record<string, "ok" | "warn" | "info"> = {
@@ -62,7 +63,7 @@ export default function Recipes() {
     <PageShell
       kicker="Foods"
       title="Recipes"
-      subtitle="Diet-tagged meals with ingredients, steps, and per-serving nutrition. Members see matches for their profile diet."
+      subtitle="Cover, gallery, diet, difficulty, cooking method, time, calories, and ingredients. Members see recipes for their profile diet."
       actions={
         <Button variant="contained" onClick={() => navigate("/recipes/new")}>
           New recipe
@@ -119,15 +120,29 @@ export default function Recipes() {
             transition: "opacity 160ms ease",
           }}
         >
-          {items.map((recipe: any) => (
+          {items.map((recipe: any) => {
+            const cover = recipe.imageUrl || recipe.thumbnailUrl || "";
+            const methods = (recipe.methods || []) as string[];
+            return (
             <article key={recipe._id} className="recipe-card">
-              {recipe.imageUrl || recipe.thumbnailUrl ? (
-                <img
-                  className="recipe-card__image"
-                  src={recipe.imageUrl || recipe.thumbnailUrl}
-                  alt=""
-                />
-              ) : null}
+              <button
+                type="button"
+                className="recipe-card__media"
+                onClick={() => navigate(`/recipes/${recipe._id}`)}
+              >
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
+                ) : (
+                  <span>No photo</span>
+                )}
+              </button>
+              <div className="recipe-card__body">
               <header className="recipe-card__head">
                 <h2>{recipe.name}</h2>
                 <StatusChip
@@ -136,18 +151,24 @@ export default function Recipes() {
                 />
               </header>
               <p className="recipe-card__macros">
-                {recipe.nutrition?.calories ?? recipe.calories ?? 0} kcal · P{" "}
+                {recipe.nutrition?.calories ?? recipe.calories ?? 0}{" "}
+                {recipe.nutrition?.caloriesUnit || "kcal"} · P{" "}
                 {recipe.nutrition?.protein ?? recipe.protein ?? 0}g · C{" "}
                 {recipe.nutrition?.carbs ?? recipe.carbs ?? 0}g · F{" "}
                 {recipe.nutrition?.fat ?? recipe.fat ?? 0}g
               </p>
               <p className="recipe-card__meta">
-                {recipe.servings || 1} servings ·{" "}
-                {(recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)} min ·{" "}
-                {recipe.mealType || "any"}
+                {recipe.servings || 1} servings · {displayCookTime(recipe)} ·{" "}
+                {difficultyLabel(recipe.difficulty)}
               </p>
               <div className="chip-row">
-                {(recipe.diets || []).map((diet: any) => (
+                {methods.slice(0, 2).map((method) => (
+                  <Chip key={method} size="small" label={methodLabel(method)} />
+                ))}
+                {methods.length > 2 ? (
+                  <Chip size="small" label={`+${methods.length - 2}`} />
+                ) : null}
+                {(recipe.diets || []).slice(0, 2).map((diet: any) => (
                   <Chip
                     key={diet.value || diet._id}
                     size="small"
@@ -155,9 +176,6 @@ export default function Recipes() {
                     color="primary"
                     variant="outlined"
                   />
-                ))}
-                {(recipe.tags || []).slice(0, 4).map((tag: string) => (
-                  <Chip key={tag} size="small" label={tag} />
                 ))}
               </div>
               <div className="recipe-card__actions">
@@ -184,8 +202,10 @@ export default function Recipes() {
                   }}
                 />
               </div>
+              </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 
