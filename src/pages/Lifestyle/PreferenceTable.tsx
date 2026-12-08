@@ -47,7 +47,7 @@ type Props = {
   blurb?: string;
 };
 
-const IMAGE_TYPES = new Set(["target", "diet"]);
+const IMAGE_TYPES = new Set(["target", "diet", "exercise_level"]);
 
 export default function PreferenceTable({
   type,

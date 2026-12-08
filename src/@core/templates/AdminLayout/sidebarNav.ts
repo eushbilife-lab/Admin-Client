@@ -589,6 +589,14 @@ export const sidebarGroups: NavGroup[] = [
         hint: "Push campaigns",
       },
       {
+        label: "Care alerts",
+        path: "/notifications/care",
+        icon: MdHealthAndSafety,
+        roles: ["admin"],
+        keywords: "water calories protein carbs fat weight push inbox reminder short over stuck",
+        hint: "Short water, short intake, extra macros, stuck weight",
+      },
+      {
         label: "Legal pages",
         path: "/legal",
         icon: MdDescription,

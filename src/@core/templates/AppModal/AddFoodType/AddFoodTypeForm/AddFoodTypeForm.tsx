@@ -15,8 +15,9 @@ function AddFoodTypeForm({ handleSubmit }: any) {
   const type = useAppSelector((state) => state.modal.data?.type);
   const imageUrl = useAppSelector((state) => select(state, "imageUrl") || "");
   const fields = preferenceFields(type);
-  const showImage = type === "target" || type === "diet";
-  const folder = type === "diet" ? "catalog-diets" : "catalog-goals";
+  const showImage = type === "target" || type === "diet" || type === "exercise_level";
+  const folder =
+    type === "diet" ? "catalog-diets" : type === "exercise_level" ? "catalog-activity" : "catalog-goals";
 
   return (
     <form onSubmit={handleSubmit} noValidate>

@@ -1,0 +1,1 @@
+import{n as e}from"./createSvgIcon-0-Dk4il_.js";var t=e;export{t};

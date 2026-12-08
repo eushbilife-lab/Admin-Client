@@ -170,7 +170,7 @@ export default function AdminSidebar({
           `admin-sidebar__link${isActive ? " is-active" : ""}`
         }
         onClick={onClose}
-        end={item.path === "/dashboard"}
+        end={item.path === "/dashboard" || item.path === "/notifications"}
       >
         <span className="admin-sidebar__icon" aria-hidden>
           <Icon size={18} />

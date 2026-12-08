@@ -19,7 +19,7 @@ const SECTIONS: {
     addLabel: "Add activity level",
     emptyMessage: "No activity levels yet.",
     blurb:
-      "How active a member is day to day (sedentary → athlete). Used to set calorie burn and plan intensity.",
+      "How active a member is day to day (sedentary → athlete). Add an image. Used to set calorie burn and plan intensity.",
   },
   {
     path: "/goals",

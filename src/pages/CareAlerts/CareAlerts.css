@@ -1,0 +1,113 @@
+.care-alerts__bar,
+.care-alerts__section {
+  background: #fff;
+  border: 1px solid var(--color-gray-200, #e5e8eb);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.care-alerts__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.care-alerts__bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.care-alerts__bar input,
+.care-alerts__bar button,
+.care-alerts__actions button {
+  border: 1px solid var(--color-gray-200, #e5e8eb);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.care-alerts__channels {
+  display: flex;
+  gap: 8px;
+}
+
+.care-alerts__channels button.is-on,
+.care-alerts__actions button.is-primary {
+  background: var(--color-brand-dark, #2f2f2f);
+  color: #fff;
+}
+
+.care-alerts__bar p,
+.care-alerts__section header p,
+.care-alerts__empty {
+  margin: 0;
+  color: var(--color-gray-500, #6b7278);
+}
+
+.care-alerts__section header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.care-alerts__section h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.care-alerts__section h2 span {
+  color: var(--color-gray-500, #6b7278);
+  font-weight: 600;
+}
+
+.care-alerts__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.care-alerts__section blockquote {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f7f8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.care-alerts__section table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.care-alerts__section th,
+.care-alerts__section td {
+  text-align: left;
+  padding: 10px 8px;
+  border-top: 1px solid var(--color-gray-200, #e5e8eb);
+  vertical-align: top;
+}
+
+.care-alerts__section td strong,
+.care-alerts__section td small {
+  display: block;
+}
+
+.care-alerts__section td small,
+.care-alerts__section blockquote small {
+  color: var(--color-gray-500, #6b7278);
+}
+
+@media (max-width: 800px) {
+  .care-alerts__section header {
+    flex-direction: column;
+  }
+}

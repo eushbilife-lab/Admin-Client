@@ -111,6 +111,7 @@ const Contacts = lazy(() => import("pages/AddContactUs"));
 
 //Product Notifications Routes
 const Notifications = lazy(() => import("pages/Notifications"));
+const CareAlerts = lazy(() => import("pages/CareAlerts"));
 const Inbox = lazy(() => import("pages/Inbox"));
 
 const AddNotifications = lazy(() => import("pages/AddNotifications"));
@@ -253,6 +254,7 @@ export const private_routes: IRoute[] = [
 
   { path: "/inbox", element: <Inbox /> },
   { path: "/notifications", element: <Notifications/> },
+  { path: "/notifications/care", element: <CareAlerts /> },
   { path: "/add-Notifications", element: <Notifications/> },
   { path: "/add-notifications", element: <Notifications/> },
   { path: "/update-notifications/:id", element: <UpdateNotifications/> },

@@ -1,0 +1,1 @@
+import{n as e}from"./jsx-runtime-Dx9TgJjK.js";import{a as t}from"./DefaultPropsProvider-BzIgLVN3.js";import{t as n}from"./useTheme-zF_9gg5j.js";e();function r(){let e=n(t);return e.$$material||e}export{r as t};
