@@ -42,6 +42,7 @@ const Dynamics = lazy(() => import("pages/AddDynamic"));
 const Dashboard = lazy(() => import("pages/Dashboard"));
 const Analytics = lazy(() => import("pages/Analytics"));
 const Recipes = lazy(() => import("pages/Recipes"));
+const Filters = lazy(() => import("pages/Filters"));
 const RecipeEditor = lazy(() => import("pages/Recipes/RecipeEditor"));
 const StoreProducts = lazy(() => import("pages/Store/Products"));
 const StoreProductEditor = lazy(() => import("pages/Store/Products/StoreProductEditor"));
@@ -87,6 +88,7 @@ const Brands = lazy(() => import("pages/Brands"));
 const Servings = lazy(() => import("pages/Servings"));
 const ProcessingLevels = lazy(() => import("pages/ProcessingLevels"));
 const FoodIntake = lazy(() => import("pages/FoodIntake"));
+const FoodIntakeForm = lazy(() => import("pages/FoodIntake/FoodIntakeForm"));
 const ExerciseIntake = lazy(() => import("pages/ExerciseIntake"));
 const ScanDesk = lazy(() => import("pages/Scans"));
 const AppDesk = lazy(() => import("pages/AppDesk"));
@@ -138,6 +140,7 @@ export const private_routes: IRoute[] = [
   { path: "/dashboard", element: <Dashboard /> },
   { path: "/analytics", element: <Analytics /> },
   { path: "/recipes", element: <Recipes /> },
+  { path: "/filters", element: <Filters /> },
   { path: "/recipes/new", element: <RecipeEditor /> },
   { path: "/recipes/:id", element: <RecipeEditor /> },
   { path: "/store/sections", element: <StoreCategories /> },
@@ -192,6 +195,8 @@ export const private_routes: IRoute[] = [
   { path: "/servings", element: <Servings /> },
   { path: "/processing-levels", element: <ProcessingLevels /> },
   { path: "/food-intake", element: <FoodIntake /> },
+  { path: "/food-intake/new", element: <FoodIntakeForm /> },
+  { path: "/food-intake/:id", element: <FoodIntakeForm /> },
   { path: "/exercise-intake", element: <ExerciseIntake /> },
 
   { path: "/level1", element: <Level1 /> },

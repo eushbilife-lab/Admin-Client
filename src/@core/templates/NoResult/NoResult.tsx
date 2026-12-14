@@ -7,10 +7,10 @@ export default function NoResult({ message }: any) {
 	return (
 		<TableBody>
 			<StyledTableRow>
-				<StyledTableCell align="center">
+				<StyledTableCell align="center" colSpan={12}>
 					<div
 						style={{
-							minHeight: "50vh",
+							minHeight: 180,
 							display: "flex",
 							flexDirection: "column",
 							alignItems: "center",

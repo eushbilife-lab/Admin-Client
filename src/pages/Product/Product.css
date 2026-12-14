@@ -157,11 +157,19 @@
   border: 1px solid var(--border-color, #e8e8e8);
   border-radius: 14px;
   background: var(--color-paper, #fff);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .catalog-page__surface .MuiTableContainer-root {
+  max-height: min(52vh, 560px);
   border-radius: 0;
+  overflow: auto;
+}
+
+.catalog-page__surface .list-pagination {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
 }
 
 .catalog-page__empty {

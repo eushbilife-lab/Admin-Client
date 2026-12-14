@@ -28,6 +28,19 @@ type ListData = {
 
 export const foodIntakeApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    getFoodIntake: build.query<FoodIntakeRow, string>({
+      query: (id) => ({
+        url: `/food-intake/${id}`,
+        method: "GET",
+      }),
+      transformResponse: (response: unknown) => {
+        const data = unwrapData<{ food?: FoodIntakeRow }>(response);
+        if (!data?.food) throw new Error("Food not found");
+        return data.food;
+      },
+      providesTags: (_result, _error, id) => [{ type: "FoodIntake", id }],
+    }),
+
     getAllFoodIntake: build.query<
       { foods: FoodIntakeRow[]; count: number },
       Record<string, unknown> | void
@@ -101,6 +114,7 @@ export const foodIntakeApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetFoodIntakeQuery,
   useGetAllFoodIntakeQuery,
   useCreateFoodIntakeMutation,
   useUpdateFoodIntakeMutation,

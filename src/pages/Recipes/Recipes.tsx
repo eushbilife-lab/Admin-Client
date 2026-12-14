@@ -23,12 +23,24 @@ const STATUS_TONE: Record<string, "ok" | "warn" | "info"> = {
   inactive: "warn",
 };
 
+const MEALS = [
+  { id: "all", label: "All meals" },
+  { id: "breakfast", label: "Breakfast" },
+  { id: "lunch", label: "Lunch" },
+  { id: "dinner", label: "Dinner" },
+  { id: "snack", label: "Snack" },
+] as const;
+
+const mealLabel = (value?: string) =>
+  MEALS.find((meal) => meal.id === value)?.label || "Any meal";
+
 export default function Recipes() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { refresh, filters } = useAppSelector((state) => state.recipe);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | string>("all");
+  const [meal, setMeal] = useState<(typeof MEALS)[number]["id"]>("all");
 
   const payload = useMemo(() => {
     const body: Record<string, unknown> = {
@@ -37,9 +49,10 @@ export default function Recipes() {
       isDelete: false,
     };
     if (status !== "all") body.status = status;
+    if (meal !== "all") body.mealType = meal;
     if (query.trim()) body.name = query.trim();
     return body;
-  }, [filters.page, filters.page_size, status, query]);
+  }, [filters.page, filters.page_size, status, meal, query]);
 
   const { data, isFetching, isLoading, refetch } =
     useGetAllRecipesQuery(payload);
@@ -58,6 +71,7 @@ export default function Recipes() {
   const items = data?.recipes || [];
   const count = data?.count ?? 0;
   const loading = isLoading || (isFetching && items.length === 0);
+  const filtering = Boolean(query.trim()) || status !== "all" || meal !== "all";
 
   return (
     <PageShell
@@ -97,19 +111,41 @@ export default function Recipes() {
             </button>
           ))}
         </div>
+        <div className="recipes-filters" role="group" aria-label="Meal filter">
+          {MEALS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`recipes-filters__btn${meal === item.id ? " is-active" : ""}`}
+              onClick={() => {
+                setMeal(item.id);
+                dispatch(recipeActions.setPage(1));
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <span className="recipes-count">
+          {count} {count === 1 ? "recipe" : "recipes"}
+        </span>
       </div>
 
       {loading && items.length === 0 ? (
         <GridSkeleton cards={8} columns="repeat(auto-fill, minmax(240px, 1fr))" />
       ) : items.length === 0 ? (
         <div className="recipes-empty">
-          <h2>No recipes yet</h2>
+          <h2>{filtering ? "No recipes match" : "No recipes yet"}</h2>
           <p>
-            Add a recipe and tag the diets it suits (vegan, keto, Mediterranean…).
+            {filtering
+              ? "Try another meal, status, or search."
+              : "Add a recipe and tag the diets it suits (vegan, keto, Mediterranean…)."}
           </p>
-          <Button variant="contained" onClick={() => navigate("/recipes/new")}>
-            New recipe
-          </Button>
+          {filtering ? null : (
+            <Button variant="contained" onClick={() => navigate("/recipes/new")}>
+              New recipe
+            </Button>
+          )}
         </div>
       ) : (
         <div
@@ -158,8 +194,8 @@ export default function Recipes() {
                 {recipe.nutrition?.fat ?? recipe.fat ?? 0}g
               </p>
               <p className="recipe-card__meta">
-                {recipe.servings || 1} servings · {displayCookTime(recipe)} ·{" "}
-                {difficultyLabel(recipe.difficulty)}
+                {mealLabel(recipe.mealType)} · {recipe.servings || 1} servings ·{" "}
+                {displayCookTime(recipe)} · {difficultyLabel(recipe.difficulty)}
               </p>
               <div className="chip-row">
                 {methods.slice(0, 2).map((method) => (
@@ -168,7 +204,7 @@ export default function Recipes() {
                 {methods.length > 2 ? (
                   <Chip size="small" label={`+${methods.length - 2}`} />
                 ) : null}
-                {(recipe.diets || []).slice(0, 2).map((diet: any) => (
+                {(recipe.diets || []).map((diet: any) => (
                   <Chip
                     key={diet.value || diet._id}
                     size="small"

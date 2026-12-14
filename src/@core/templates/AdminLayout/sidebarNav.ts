@@ -27,6 +27,7 @@ import {
   MdPhoneIphone,
   MdInsights,
   MdMenuBook,
+  MdFilterAlt,
   MdCalendarMonth,
   MdPayments,
   MdMedicalServices,
@@ -154,6 +155,14 @@ export const sidebarGroups: NavGroup[] = [
         roles: ["admin"],
         keywords: "cooking meals dishes",
         hint: "Recipe library",
+      },
+      {
+        label: "Filters",
+        path: "/filters",
+        icon: MdFilterAlt,
+        roles: ["admin"],
+        keywords: "recipe filters calories meal ingredients cooking method",
+        hint: "Recipe filter chips and images",
       },
       {
         label: "Meal plans",

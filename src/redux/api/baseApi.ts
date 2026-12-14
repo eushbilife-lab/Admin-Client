@@ -83,6 +83,7 @@ export const baseApi = createApi({
     "HnssProductCategory",
     "Exercise",
     "Recipe",
+    "RecipeFilter",
     "StoreProduct",
     "StoreBanner",
     "StoreOrder",

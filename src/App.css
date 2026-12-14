@@ -414,6 +414,9 @@ input:-webkit-autofill:active {
   padding: 14px 16px;
   border-top: 1px solid var(--border-color);
   background: var(--color-paper);
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
 }
 
 .list-pagination__meta {
