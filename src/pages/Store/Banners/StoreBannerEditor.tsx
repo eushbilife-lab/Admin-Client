@@ -20,6 +20,7 @@ export default function StoreBannerEditor() {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [bannerType, setBannerType] = useState("store");
   const [status, setStatus] = useState("published");
   const [linkType, setLinkType] = useState("none");
   const [linkTarget, setLinkTarget] = useState("");
@@ -38,6 +39,7 @@ export default function StoreBannerEditor() {
     setTitle(banner.title || "");
     setSubtitle(banner.subtitle || "");
     setImageUrl(banner.imageUrl || "");
+    setBannerType(banner.type === "recipes" ? "recipes" : "store");
     setStatus(banner.status || "published");
     setLinkType(banner.linkType || "none");
     setLinkTarget(banner.linkTarget || "");
@@ -53,6 +55,7 @@ export default function StoreBannerEditor() {
       title: title.trim(),
       subtitle: subtitle.trim(),
       imageUrl: imageUrl.trim(),
+      type: bannerType,
       status,
       linkType,
       linkTarget: linkTarget.trim(),
@@ -81,7 +84,7 @@ export default function StoreBannerEditor() {
     <PageShell
       kicker="Store"
       title={isNew ? "New banner" : "Edit banner"}
-      subtitle="Carousel slides on the mobile Store home."
+      subtitle="Carousel slides for the Store home or the Recipes screen."
       actions={
         <>
           <Button onClick={() => navigate("/store/banners")}>Cancel</Button>
@@ -110,6 +113,17 @@ export default function StoreBannerEditor() {
           requiredHeight={750}
           helperText="Required size: 2400 × 750 px (store home carousel). Max 5 MB."
         />
+        <TextField
+          select
+          label="Type"
+          value={bannerType}
+          onChange={(e) => setBannerType(e.target.value)}
+          fullWidth
+          helperText="Store shows on the store carousel. Recipes shows on the recipes screen."
+        >
+          <MenuItem value="store">Store</MenuItem>
+          <MenuItem value="recipes">Recipes</MenuItem>
+        </TextField>
         <div className="store-editor__row">
           <TextField select label="Status" value={status} onChange={(e) => setStatus(e.target.value)} fullWidth>
             <MenuItem value="published">Published</MenuItem>

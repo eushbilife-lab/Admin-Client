@@ -1,21 +1,21 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Button,
   IconButton,
-  MenuItem,
-  Pagination,
   Table,
   TableBody,
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
   Typography,
 } from "@mui/material";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import PageShell from "@core/templates/PageShell";
 import TableWrapper from "@core/templates/TableWrapper";
 import TableLoadingWrapper from "@core/templates/TableLoadingWrapper";
+import ListPagination from "@core/templates/ListPagination";
+import StatusChip from "@core/templates/PageShell/StatusChip";
 import {
   StyledTableCell,
   StyledTableCellAction,
@@ -28,234 +28,108 @@ import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import useListQueryParams from "hooks/useListQueryParams";
 import ToasterService from "utils/toaster.util";
 import {
-  useCreateExerciseIntakeMutation,
   useGetAllExerciseIntakeQuery,
   useRemoveExerciseIntakeMutation,
-  useUpdateExerciseIntakeMutation,
-  type ExerciseIntakeRow,
 } from "redux/api/exerciseIntake/exerciseIntakeApi";
-import { useGetHealthPreferenceOptionsQuery } from "redux/api/healthPreference/healthPreferenceApi";
 
-const CALORIE_UNITS = ["kcal"] as const;
-const TIME_UNITS = ["min", "hr"] as const;
+const AUDIENCE = [
+  { id: "all", label: "Everyone" },
+  { id: "men", label: "Men" },
+  { id: "women", label: "Women" },
+] as const;
 
-const emptyForm = {
-  name: "",
-  description: "",
-  calories: "",
-  caloriesUnit: "kcal" as (typeof CALORIE_UNITS)[number],
-  time: "",
-  timeUnit: "min" as (typeof TIME_UNITS)[number],
-  activityLevel: "",
-};
+const EQUIPMENT = [
+  { id: "all", label: "All equipment" },
+  { id: "free", label: "Free" },
+  { id: "dumbbell", label: "Dumbbell" },
+  { id: "resistance-band", label: "Resistance band" },
+] as const;
+
+const PLACES = [
+  { id: "all", label: "All places" },
+  { id: "home", label: "Home" },
+  { id: "gym", label: "Gym" },
+  { id: "office", label: "Office" },
+] as const;
+
+const labelOf = (rows: readonly { id: string; label: string }[], value?: string) =>
+  rows.find((row) => row.id === value)?.label || "—";
+
+function FilterRow({
+  value,
+  options,
+  onChange,
+}: {
+  value: string;
+  options: readonly { id: string; label: string }[];
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="catalog-meta" style={{ marginTop: 8 }}>
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className={`catalog-pill${value === option.id ? " is-active" : ""}`}
+          onClick={() => onChange(option.id)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function ExerciseIntake() {
-  const listQuery = useListQueryParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const listQuery = useListQueryParams({ defaultLimit: 10 });
+  const audience = searchParams.get("audience") || "all";
+  const equipment = searchParams.get("equipment") || "all";
+  const place = searchParams.get("place") || "all";
+
+  const setFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === "all") next.delete(key);
+    else next.set(key, value);
+    next.set("page", "1");
+    setSearchParams(next);
+  };
+
   const { data, isLoading, isFetching } = useGetAllExerciseIntakeQuery({
     page: listQuery.page,
     page_size: listQuery.limit,
     ...(listQuery.debouncedSearch ? { name: listQuery.debouncedSearch } : {}),
+    ...(audience !== "all" ? { audience } : {}),
+    ...(equipment !== "all" ? { equipment } : {}),
+    ...(place !== "all" ? { place } : {}),
   });
-  const [createExercise] = useCreateExerciseIntakeMutation();
-  const [updateExercise] = useUpdateExerciseIntakeMutation();
   const [removeExercise] = useRemoveExerciseIntakeMutation();
-  const { data: levelData } = useGetHealthPreferenceOptionsQuery({
-    type: "exercise_level",
-    status: "active",
-  });
-  const levels = levelData?.healthPreferences || [];
-  const [saving, setSaving] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState(emptyForm);
 
   const exercises = data?.exercises || [];
   const count = data?.count ?? 0;
+  const pageSize = listQuery.limit || 10;
+  const pageCount = Math.max(1, Math.ceil(count / pageSize) || 1);
+  const filtered = audience !== "all" || equipment !== "all" || place !== "all" || Boolean(listQuery.debouncedSearch);
 
-  const resetForm = () => {
-    setEditingId(null);
-    setForm(emptyForm);
-  };
-
-  const startEdit = (row: ExerciseIntakeRow) => {
-    setEditingId(row._id);
-    setForm({
-      name: row.name || "",
-      description: row.description || "",
-      calories: String(row.calories ?? ""),
-      caloriesUnit: row.caloriesUnit || "kcal",
-      time: String(row.time ?? ""),
-      timeUnit: row.timeUnit || "min",
-      activityLevel: row.activityLevel || "",
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const save = async () => {
-    const name = form.name.trim();
-    const description = form.description.trim();
-    const calories = Number(form.calories);
-    const time = Number(form.time);
-    if (!name) {
-      ToasterService.showError("Name is required");
-      return;
-    }
-    if (!description) {
-      ToasterService.showError("Description is required");
-      return;
-    }
-    if (!Number.isFinite(calories) || calories < 0) {
-      ToasterService.showError("Calories burned must be 0 or more");
-      return;
-    }
-    if (!Number.isFinite(time) || time <= 0) {
-      ToasterService.showError("Time must be more than 0");
-      return;
-    }
-    if (!form.activityLevel) {
-      ToasterService.showError("Select an activity level");
-      return;
-    }
-    const payload = {
-      name,
-      description,
-      calories,
-      caloriesUnit: form.caloriesUnit,
-      time,
-      timeUnit: form.timeUnit,
-      activityLevel: form.activityLevel,
-    };
-    setSaving(true);
-    try {
-      if (editingId) {
-        await updateExercise({ id: editingId, data: payload }).unwrap();
-        ToasterService.showSuccess("Exercise updated");
-      } else {
-        await createExercise(payload).unwrap();
-        ToasterService.showSuccess("Exercise added");
-      }
-      resetForm();
-    } catch (error: any) {
-      ToasterService.showError(
-        error?.response?.data?.message ||
-          error?.data?.message ||
-          (editingId ? "Could not update exercise" : "Could not add exercise"),
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  useEffect(() => {
+    if (isLoading || count === 0) return;
+    if (listQuery.page > pageCount) listQuery.setPage(pageCount);
+  }, [count, isLoading, listQuery.page, listQuery.setPage, pageCount]);
 
   return (
     <PageShell
       kicker="Exercise"
       title="Exercise"
-      subtitle="Each exercise has its own calories, the time those calories are based on, and an activity level from health preferences."
+      subtitle="Search the list, or filter by who it is for, the equipment, and where it is done. Add exercise opens a separate page."
       actions={
-        <div style={{ display: "flex", gap: 8 }}>
-          {editingId ? (
-            <Button variant="outlined" disabled={saving} onClick={resetForm}>
-              Cancel
-            </Button>
-          ) : null}
-          <Button variant="contained" disabled={saving} onClick={() => void save()}>
-            {saving ? "Saving…" : editingId ? "Update exercise" : "Add exercise"}
-          </Button>
-        </div>
+        <Button variant="contained" onClick={() => navigate("/exercise-intake/new")}>
+          Add exercise
+        </Button>
       }
     >
-      <section
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: 12,
-          marginBottom: 20,
-        }}
-      >
-        <TextField
-          label="Exercise name"
-          value={form.name}
-          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          placeholder="Brisk walk"
-        />
-        <TextField
-          label="Calories burned"
-          type="number"
-          value={form.calories}
-          onChange={(e) => setForm((f) => ({ ...f, calories: e.target.value }))}
-          inputProps={{ min: 0, step: "any" }}
-        />
-        <TextField
-          select
-          label="Calories unit"
-          value={form.caloriesUnit}
-          onChange={(e) =>
-            setForm((f) => ({
-              ...f,
-              caloriesUnit: e.target.value as (typeof CALORIE_UNITS)[number],
-            }))
-          }
-        >
-          {CALORIE_UNITS.map((unit) => (
-            <MenuItem key={unit} value={unit}>
-              {unit}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label="Time"
-          type="number"
-          value={form.time}
-          onChange={(e) => setForm((f) => ({ ...f, time: e.target.value }))}
-          helperText="How long those calories cover"
-          inputProps={{ min: 0, step: "any" }}
-        />
-        <TextField
-          select
-          label="Time unit"
-          value={form.timeUnit}
-          onChange={(e) =>
-            setForm((f) => ({
-              ...f,
-              timeUnit: e.target.value as (typeof TIME_UNITS)[number],
-            }))
-          }
-        >
-          {TIME_UNITS.map((unit) => (
-            <MenuItem key={unit} value={unit}>
-              {unit}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          label="Activity level"
-          value={form.activityLevel}
-          onChange={(e) => setForm((f) => ({ ...f, activityLevel: e.target.value }))}
-          helperText={
-            levels.length === 0
-              ? "Add activity levels under Health preferences first."
-              : "Saved as a reference to the health preference."
-          }
-        >
-          {levels.map((level: { value: string; label: string }) => (
-            <MenuItem key={level.value} value={level.value}>
-              {level.label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label="Description"
-          value={form.description}
-          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder="Easy outdoor walk"
-          multiline
-          minRows={2}
-          style={{ gridColumn: "1 / -1" }}
-        />
-      </section>
-
       <CatalogToolbar
-        hint="Search by name. Edit a row to change its times or calories."
+        hint="Free means no equipment. Men and Women also include exercises saved for everyone."
         search={listQuery.searchInput}
         onSearchChange={listQuery.setSearch}
         searchPlaceholder="Search exercises… (⌘K)"
@@ -267,30 +141,33 @@ export default function ExerciseIntake() {
           </>
         }
       />
+      <FilterRow value={audience} options={AUDIENCE} onChange={(id) => setFilter("audience", id)} />
+      <FilterRow value={equipment} options={EQUIPMENT} onChange={(id) => setFilter("equipment", id)} />
+      <FilterRow value={place} options={PLACES} onChange={(id) => setFilter("place", id)} />
 
       <TableWrapper refreshing={isFetching && exercises.length > 0}>
-        <TableContainer>
-          <Table aria-label="Exercises" sx={adminTableSx}>
-            <TableLoadingWrapper
-              coloumns={6}
-              loading={isLoading}
-              length={exercises.length}
-              message={
-                listQuery.debouncedSearch
-                  ? "No exercises match your search."
-                  : "No exercises yet. Add the first one."
-              }
-            >
+        <TableContainer sx={{ width: "100%", maxHeight: "calc(100vh - 320px)", overflow: "auto" }}>
+          <Table aria-label="Exercises" stickyHeader sx={{ ...adminTableSx, minWidth: 980 }}>
+            {isLoading && exercises.length === 0 ? null : (
               <TableHead>
                 <TableRow>
                   <StyledTableCell>Name</StyledTableCell>
-                  <StyledTableCell>Description</StyledTableCell>
                   <StyledTableCell>Calories</StyledTableCell>
                   <StyledTableCell>Time</StyledTableCell>
-                  <StyledTableCell>Activity level</StyledTableCell>
+                  <StyledTableCell>Who</StyledTableCell>
+                  <StyledTableCell>Equipment</StyledTableCell>
+                  <StyledTableCell>Place</StyledTableCell>
+                  <StyledTableCell>Activity</StyledTableCell>
                   <StyledTableCellAction>Action</StyledTableCellAction>
                 </TableRow>
               </TableHead>
+            )}
+            <TableLoadingWrapper
+              coloumns={8}
+              loading={isLoading}
+              length={exercises.length}
+              message={filtered ? "No exercises match these filters." : "No exercises yet."}
+            >
               <TableBody>
                 {exercises.map((row) => (
                   <StyledTableRow key={row._id}>
@@ -299,17 +176,21 @@ export default function ExerciseIntake() {
                         {row.name}
                       </Typography>
                     </StyledTableCell>
-                    <StyledTableCell>{row.description}</StyledTableCell>
-                    <StyledTableCell>
-                      {row.calories} {row.caloriesUnit || "kcal"}
+                    <StyledTableCell sx={{ whiteSpace: "nowrap" }}>{row.calories} kcal</StyledTableCell>
+                    <StyledTableCell sx={{ whiteSpace: "nowrap" }}>
+                      {row.time} {row.timeUnit}
                     </StyledTableCell>
                     <StyledTableCell>
-                      {row.time} {row.timeUnit || "min"}
+                      <StatusChip label={labelOf(AUDIENCE, row.audience || "both")} tone="info" />
                     </StyledTableCell>
-                    <StyledTableCell>{row.activityLevelName || "—"}</StyledTableCell>
+                    <StyledTableCell>{labelOf(EQUIPMENT, row.equipment)}</StyledTableCell>
+                    <StyledTableCell>{labelOf(PLACES, row.place)}</StyledTableCell>
+                    <StyledTableCell>
+                      {row.forAllLevels ? "Every level" : row.activityLevelName || "—"}
+                    </StyledTableCell>
                     <StyledTableCellAction>
                       <Tooltip title="Edit">
-                        <IconButton onClick={() => startEdit(row)}>
+                        <IconButton onClick={() => navigate(`/exercise-intake/${row._id}`)}>
                           <EditNoteIcon />
                         </IconButton>
                       </Tooltip>
@@ -324,7 +205,7 @@ export default function ExerciseIntake() {
                             ToasterService.showError(
                               error?.response?.data?.message ||
                                 error?.data?.message ||
-                                "Could not remove exercise",
+                                "Could not remove exercise"
                             );
                           }
                         }}
@@ -336,20 +217,15 @@ export default function ExerciseIntake() {
             </TableLoadingWrapper>
           </Table>
         </TableContainer>
-        {count > 0 ? (
-          <div className="pagination-list-bottom">
-            <p>
-              {count} {count === 1 ? "exercise" : "exercises"}
-            </p>
-            <Pagination
-              variant="outlined"
-              color="primary"
-              page={listQuery.page}
-              count={Math.max(1, Math.ceil(count / listQuery.limit))}
-              onChange={(_e, page) => listQuery.setPage(page)}
-            />
-          </div>
-        ) : null}
+        <ListPagination
+          count={count}
+          page={Math.min(listQuery.page, pageCount)}
+          pageSize={pageSize}
+          disabled={isFetching}
+          label={count === 1 ? "exercise" : "exercises"}
+          onPageChange={listQuery.setPage}
+          onPageSizeChange={listQuery.setLimit}
+        />
       </TableWrapper>
     </PageShell>
   );

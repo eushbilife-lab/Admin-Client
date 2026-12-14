@@ -165,14 +165,6 @@ export const sidebarGroups: NavGroup[] = [
         hint: "Recipe filter chips and images",
       },
       {
-        label: "Meal plans",
-        path: "/meal-plans",
-        icon: MdCalendarMonth,
-        roles: ["admin"],
-        keywords: "diet plan weekly menu",
-        hint: "Planned meals",
-      },
-      {
         label: "Diet plans",
         path: "/diet-plans",
         icon: MdRestaurant,
@@ -180,6 +172,21 @@ export const sidebarGroups: NavGroup[] = [
         keywords:
           "diet plan image upload mobile gallery pdf keto pcos maintain gain templates",
         hint: "Gallery, generated PDFs, day templates",
+      },
+    ],
+  },
+  {
+    id: "meal-plans",
+    label: "Meal Plans",
+    blurb: "A main heading and the subheadings inside it",
+    items: [
+      {
+        label: "Meal Plans",
+        path: "/meal-plans",
+        icon: MdCalendarMonth,
+        roles: ["admin"],
+        keywords: "everyday favorites breakfast lunch heading image",
+        hint: "Heading, subheadings, image, and description",
       },
     ],
   },
@@ -208,8 +215,8 @@ export const sidebarGroups: NavGroup[] = [
         path: "/exercise-intake",
         icon: MdTimer,
         roles: ["admin"],
-        keywords: "exercise calories burned minutes",
-        hint: "Name, description, calories, and calorie time",
+        keywords: "exercise men women dumbbell band home gym office",
+        hint: "Who, equipment, and place",
       },
     ],
   },

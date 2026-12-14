@@ -2,18 +2,27 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button, MenuItem, Skeleton, TextField } from "@mui/material";
 import PageShell from "@core/templates/PageShell";
+import StoreImageField from "pages/Store/StoreImageField";
 import mealPlanService from "services/mealPlan.service";
-import Promisable from "services/promisable.service";
-import http from "services/http.service";
 import ToasterService from "utils/toaster.util";
 import "./MealPlans.css";
 
-type RecipeOption = {
-  id: string;
-  name: string;
-  calories?: number;
-  tags?: string[];
+type RecipeChip = { id: string; name: string; imageUrl: string };
+type Section = {
+  title: string;
+  imageUrl: string;
+  description: string;
+  recipeIds: string[];
+  recipes: RecipeChip[];
 };
+
+const blankSection = (): Section => ({
+  title: "",
+  imageUrl: "",
+  description: "",
+  recipeIds: [],
+  recipes: [],
+});
 
 export default function MealPlanEditor() {
   const { id } = useParams();
@@ -22,33 +31,9 @@ export default function MealPlanEditor() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [goal, setGoal] = useState("weight_loss");
-  const [weeks, setWeeks] = useState(4);
-  const [status, setStatus] = useState("draft");
-  const [picked, setPicked] = useState<string[]>([]);
-  const [recipes, setRecipes] = useState<RecipeOption[]>([]);
-
-  const loadRecipes = useCallback(async () => {
-    http.setJWT();
-    const [success]: any = await Promisable.asPromise(
-      http.post("/recipes/get-All", {
-        page: 1,
-        page_size: 200,
-        isDelete: false,
-      })
-    );
-    const rows = success?.data?.data?.recipes || [];
-    setRecipes(
-      rows.map((r: any) => ({
-        id: String(r._id || r.id),
-        name: r.title || r.name || "Untitled",
-        calories: r.calories,
-        tags: r.tags || [],
-      }))
-    );
-  }, []);
+  const [heading, setHeading] = useState("");
+  const [status, setStatus] = useState("published");
+  const [sections, setSections] = useState<Section[]>([blankSection()]);
 
   const loadPlan = useCallback(async () => {
     if (isNew || !id) return;
@@ -56,9 +41,7 @@ export default function MealPlanEditor() {
     const [success, error]: any = await mealPlanService.getOne(id);
     setLoading(false);
     if (error) {
-      ToasterService.showError(
-        error?.response?.data?.message || "Failed to load meal plan"
-      );
+      ToasterService.showError(error?.response?.data?.message || "Failed to load meal plan");
       navigate("/meal-plans");
       return;
     }
@@ -67,54 +50,63 @@ export default function MealPlanEditor() {
       navigate("/meal-plans");
       return;
     }
-    setTitle(plan.title || "");
-    setDescription(plan.description || "");
-    setGoal(plan.goal || "weight_loss");
-    setWeeks(Number(plan.weeks) || 4);
-    setStatus(plan.status || "draft");
-    setPicked((plan.recipeIds || []).map((x: any) => String(x)));
+    setHeading(plan.heading || plan.title || "");
+    setStatus(plan.status || "published");
+    const rows = Array.isArray(plan.sections) ? plan.sections : [];
+    setSections(
+      rows.length
+        ? rows.map((row: any) => ({
+            title: row.title || "",
+            imageUrl: row.imageUrl || "",
+            description: row.description || "",
+            recipeIds: (row.recipeIds || []).map((id: any) => String(id?.id || id?._id || id)),
+            recipes: (row.recipes || []).map((recipe: any) => ({
+              id: String(recipe.id || recipe._id),
+              name: recipe.name || "",
+              imageUrl: recipe.imageUrl || recipe.image || "",
+            })),
+          }))
+        : [blankSection()]
+    );
   }, [id, isNew, navigate]);
 
   useEffect(() => {
-    void loadRecipes();
     void loadPlan();
-  }, [loadRecipes, loadPlan]);
+  }, [loadPlan]);
 
-  const toggle = (recipeId: string) => {
-    setPicked((prev) =>
-      prev.includes(recipeId)
-        ? prev.filter((x) => x !== recipeId)
-        : [...prev, recipeId]
-    );
+  const patchSection = (index: number, patch: Partial<Section>) => {
+    setSections((current) => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
   };
 
   const save = async () => {
-    if (!title.trim()) {
-      ToasterService.showError("Title is required");
+    const title = heading.trim();
+    if (!title) {
+      ToasterService.showError("Heading is required");
       return;
     }
-    const payload = {
-      title: title.trim(),
-      description: description.trim(),
-      goal,
-      weeks,
-      status,
-      recipeIds: picked,
-    };
+    const kept = sections
+      .map((row) => ({
+        title: row.title.trim(),
+        imageUrl: row.imageUrl.trim(),
+        description: row.description.trim(),
+        recipeIds: row.recipeIds,
+      }))
+      .filter((row) => row.title);
+    if (!kept.length) {
+      ToasterService.showError("Add at least one subheading");
+      return;
+    }
+    const payload = { title, heading: title, status, sections: kept };
     setSaving(true);
     const [success, error]: any = isNew
       ? await mealPlanService.create(payload)
       : await mealPlanService.update(String(id), payload);
     setSaving(false);
     if (error) {
-      ToasterService.showError(
-        error?.response?.data?.message || "Could not save meal plan"
-      );
+      ToasterService.showError(error?.response?.data?.message || "Could not save meal plan");
       return;
     }
-    ToasterService.showSuccess(
-      success?.data?.message || (isNew ? "Meal plan created" : "Meal plan saved")
-    );
+    ToasterService.showSuccess(success?.data?.message || (isNew ? "Meal plan created" : "Meal plan saved"));
     navigate("/meal-plans");
   };
 
@@ -128,19 +120,15 @@ export default function MealPlanEditor() {
 
   return (
     <PageShell
-      kicker="Content"
-      title={isNew ? "New meal plan" : title || "Edit plan"}
-      subtitle="Assign recipes to a weekly cadence. Published plans sync to the mobile app."
+      kicker="Meal Plans"
+      title={isNew ? "New meal plan" : heading || "Edit meal plan"}
+      subtitle="Breakfast, Lunch, Dinner, or Snacks. Each subheading has a photo and the recipes listed under it."
       actions={
         <>
           <Button variant="outlined" onClick={() => navigate("/meal-plans")}>
             Cancel
           </Button>
-          <Button
-            variant="contained"
-            onClick={() => void save()}
-            disabled={!title.trim() || saving}
-          >
+          <Button variant="contained" onClick={() => void save()} disabled={!heading.trim() || saving}>
             {saving ? "Saving…" : "Save"}
           </Button>
         </>
@@ -149,85 +137,73 @@ export default function MealPlanEditor() {
       <div className="meal-plan-editor">
         <div className="meal-plan-editor__fields">
           <TextField
-            label="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            label="Heading"
+            value={heading}
+            onChange={(event) => setHeading(event.target.value)}
             fullWidth
             required
+            placeholder="Breakfast"
           />
-          <TextField
-            label="Description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            fullWidth
-            multiline
-            minRows={2}
-          />
-          <div className="meal-plan-editor__row">
-            <TextField
-              select
-              label="Goal"
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
-              fullWidth
-            >
-              <MenuItem value="weight_loss">Weight loss</MenuItem>
-              <MenuItem value="muscle_gain">Muscle gain</MenuItem>
-              <MenuItem value="maintenance">Maintenance</MenuItem>
-            </TextField>
-            <TextField
-              type="number"
-              label="Weeks"
-              value={weeks}
-              onChange={(e) => setWeeks(Number(e.target.value))}
-              fullWidth
-            />
-            <TextField
-              select
-              label="Status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              fullWidth
-            >
-              <MenuItem value="draft">Draft</MenuItem>
-              <MenuItem value="published">Published</MenuItem>
-              <MenuItem value="scheduled">Scheduled</MenuItem>
-              <MenuItem value="inactive">Inactive</MenuItem>
-            </TextField>
-          </div>
+          <TextField select label="Status" value={status} onChange={(event) => setStatus(event.target.value)} fullWidth>
+            <MenuItem value="published">Published</MenuItem>
+            <MenuItem value="draft">Draft</MenuItem>
+            <MenuItem value="inactive">Inactive</MenuItem>
+          </TextField>
         </div>
 
-        <section className="meal-plan-editor__recipes">
-          <h2>Recipes in plan</h2>
-          <p>Select recipes to include. Order becomes the weekly rotation.</p>
-          {!recipes.length ? (
-            <p>No recipes found. Add recipes first, then attach them here.</p>
-          ) : (
-            <ul>
-              {recipes.map((recipe) => (
-                <li key={recipe.id}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(recipe.id)}
-                      onChange={() => toggle(recipe.id)}
-                    />
-                    <span>
-                      <strong>{recipe.name}</strong>
-                      <em>
-                        {recipe.calories != null
-                          ? `${recipe.calories} kcal`
-                          : "—"}
-                        {recipe.tags?.length
-                          ? ` · ${recipe.tags.join(", ")}`
-                          : ""}
-                      </em>
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
+        <section className="meal-plan-sections">
+          <div className="meal-plan-sections__head">
+            <div>
+              <h2>Subheadings</h2>
+              <p>Four groups under this section, each with a photo and its recipes.</p>
+            </div>
+            <Button variant="outlined" onClick={() => setSections((current) => [...current, blankSection()])}>
+              Add subheading
+            </Button>
+          </div>
+          {sections.map((section, index) => (
+            <article className="meal-plan-section" key={index}>
+              <TextField
+                label="Subheading"
+                value={section.title}
+                onChange={(event) => patchSection(index, { title: event.target.value })}
+                fullWidth
+                placeholder="Easy breakfast"
+              />
+              <StoreImageField
+                label="Image"
+                value={section.imageUrl}
+                onChange={(url) => patchSection(index, { imageUrl: url })}
+                folder="catalog/images"
+                helperText="Shown with this subheading in the app."
+              />
+              <TextField
+                label="Description"
+                value={section.description}
+                onChange={(event) => patchSection(index, { description: event.target.value })}
+                fullWidth
+                multiline
+                minRows={2}
+              />
+              {section.recipes.length > 0 ? (
+                <div className="meal-recipes">
+                  {section.recipes.map((recipe) => (
+                    <div className="meal-recipe" key={recipe.id}>
+                      {recipe.imageUrl ? <img src={recipe.imageUrl} alt="" /> : null}
+                      <span>{recipe.name}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              <Button
+                color="inherit"
+                disabled={sections.length === 1}
+                onClick={() => setSections((current) => current.filter((_, i) => i !== index))}
+              >
+                Remove subheading
+              </Button>
+            </article>
+          ))}
         </section>
       </div>
     </PageShell>

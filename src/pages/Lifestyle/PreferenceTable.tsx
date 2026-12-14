@@ -66,7 +66,9 @@ export default function PreferenceTable({
   const loading = bucket?.loading;
 
   const listQuery = useListQueryParams({ prefix: `${type}_` });
-  const [sort, setSort] = useState<NameSort>("az");
+  const [sort, setSort] = useState<NameSort | "created">(
+    type === "exercise_level" ? "created" : "az"
+  );
 
   useEffect(() => {
     healthPreferenceService.getAllHp(type, listQuery.filters, dispatch);
@@ -95,10 +97,10 @@ export default function PreferenceTable({
   const rowName = (item: any) => optionLabel(item, "") || "";
   const statusCounts = useMemo(() => countByStatus(hps), [hps]);
 
-  const visible = useMemo(
-    () => sortByName(hps || [], rowName, sort),
-    [hps, sort]
-  );
+  const visible = useMemo(() => {
+    if (sort === "created") return hps || [];
+    return sortByName(hps || [], rowName, sort);
+  }, [hps, sort]);
 
   return (
     <>
@@ -111,6 +113,9 @@ export default function PreferenceTable({
         sort={sort}
         onSortChange={(v) => setSort(v as NameSort)}
         sortOptions={[
+          ...(type === "exercise_level"
+            ? [{ value: "created", label: "Time created" }]
+            : []),
           { value: "az", label: "Sort A–Z" },
           { value: "za", label: "Sort Z–A" },
         ]}

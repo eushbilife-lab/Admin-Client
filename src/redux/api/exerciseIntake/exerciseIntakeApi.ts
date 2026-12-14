@@ -11,6 +11,10 @@ export type ExerciseIntakeRow = {
   timeUnit: "min" | "hr";
   activityLevel: string;
   activityLevelName: string;
+  audience?: "men" | "women" | "both" | "";
+  equipment?: "free" | "dumbbell" | "resistance-band" | "";
+  place?: "home" | "gym" | "office" | "";
+  forAllLevels?: boolean;
 };
 
 type ListData = {
@@ -31,6 +35,9 @@ export const exerciseIntakeApi = baseApi.injectEndpoints({
           page: filters?.page || 1,
           page_size: filters?.page_size || 20,
           ...(filters?.name ? { name: filters.name } : {}),
+          ...(filters?.audience ? { audience: filters.audience } : {}),
+          ...(filters?.equipment ? { equipment: filters.equipment } : {}),
+          ...(filters?.place ? { place: filters.place } : {}),
         },
       }),
       transformResponse: (response: unknown) => {
@@ -50,6 +57,19 @@ export const exerciseIntakeApi = baseApi.injectEndpoints({
               { type: "ExerciseIntake", id: "LIST" },
             ]
           : [{ type: "ExerciseIntake", id: "LIST" }],
+    }),
+
+    getExerciseIntake: build.query<ExerciseIntakeRow, string>({
+      query: (id) => ({
+        url: `/exercise-intake/${id}`,
+        method: "GET",
+      }),
+      transformResponse: (response: unknown) => {
+        const data = unwrapData<{ exercise?: ExerciseIntakeRow }>(response);
+        if (!data?.exercise) throw new Error("Exercise not found");
+        return data.exercise;
+      },
+      providesTags: (_result, _error, id) => [{ type: "ExerciseIntake", id }],
     }),
 
     createExerciseIntake: build.mutation<unknown, Record<string, unknown>>({
@@ -94,6 +114,7 @@ export const exerciseIntakeApi = baseApi.injectEndpoints({
 
 export const {
   useGetAllExerciseIntakeQuery,
+  useGetExerciseIntakeQuery,
   useCreateExerciseIntakeMutation,
   useUpdateExerciseIntakeMutation,
   useRemoveExerciseIntakeMutation,

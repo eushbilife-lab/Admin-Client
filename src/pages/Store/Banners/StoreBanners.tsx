@@ -45,7 +45,7 @@ export default function StoreBanners() {
     <PageShell
       kicker="Store"
       title="Store banners"
-      subtitle="Promo carousel on the mobile Store home (Keto Water, PCOS Water, etc.)."
+      subtitle="Promo slides for the Store home or the Recipes screen. Set the type on each banner."
       actions={
         <Button
           variant="contained"
@@ -100,6 +100,7 @@ export default function StoreBanners() {
                   label={banner.status}
                 />
                 <h3>{banner.title}</h3>
+                <p>{banner.type === "recipes" ? "Recipes" : "Store"}</p>
                 <p>{banner.subtitle || "—"}</p>
                 <div
                   className="store-card__actions"

@@ -90,6 +90,7 @@ const ProcessingLevels = lazy(() => import("pages/ProcessingLevels"));
 const FoodIntake = lazy(() => import("pages/FoodIntake"));
 const FoodIntakeForm = lazy(() => import("pages/FoodIntake/FoodIntakeForm"));
 const ExerciseIntake = lazy(() => import("pages/ExerciseIntake"));
+const ExerciseIntakeForm = lazy(() => import("pages/ExerciseIntake/ExerciseIntakeForm"));
 const ScanDesk = lazy(() => import("pages/Scans"));
 const AppDesk = lazy(() => import("pages/AppDesk"));
 // const UpdateDynamics = lazy(() => import("../@core/templates/AppModal/AddIngredients"));
@@ -198,6 +199,8 @@ export const private_routes: IRoute[] = [
   { path: "/food-intake/new", element: <FoodIntakeForm /> },
   { path: "/food-intake/:id", element: <FoodIntakeForm /> },
   { path: "/exercise-intake", element: <ExerciseIntake /> },
+  { path: "/exercise-intake/new", element: <ExerciseIntakeForm /> },
+  { path: "/exercise-intake/:id", element: <ExerciseIntakeForm /> },
 
   { path: "/level1", element: <Level1 /> },
   { path: "/add-level1", element: <AddLevel1 /> },

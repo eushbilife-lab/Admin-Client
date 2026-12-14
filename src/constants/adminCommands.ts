@@ -424,9 +424,9 @@ export const ADMIN_COMMANDS: AdminCommand[] = [
   {
     id: "meal-plans",
     label: "Meal plans",
-    hint: "Weekly plans by goal",
+    hint: "Main heading with subheadings, images, and descriptions",
     href: "/meal-plans",
-    keywords: "meal plan weekly diet",
+    keywords: "meal plan everyday favorites breakfast lunch heading",
     group: "Content",
     icon: MdCalendarMonth,
     kind: "page",
