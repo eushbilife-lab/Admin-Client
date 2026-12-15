@@ -698,6 +698,51 @@ button:active,
   transform: scale(0.98);
 }
 
+/* Every admin table scrolls inside its own box instead of widening the page. */
+.MuiTableContainer-root {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.MuiTableContainer-root > .MuiTable-root {
+  width: max-content;
+  min-width: 100%;
+}
+
+.admin-table,
+.data-table__shell,
+.data-table {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.admin-layout__content *:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-layout__content *:has(> table) > table {
+  width: max-content;
+  min-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .pagination-list-bottom,
+  .pagination-list {
+    justify-content: center;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .MuiPagination-ul {
+    justify-content: center;
+  }
+}
+
 /* Tables — Felo DataTable row / header patterns */
 .admin-table .MuiTableHead-root .MuiTableCell-root,
 .data-table__shell .MuiTableHead-root .MuiTableCell-root {

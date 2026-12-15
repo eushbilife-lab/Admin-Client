@@ -70,6 +70,7 @@ export default function RecipeEditor() {
   const [difficulty, setDifficulty] = useState("easy");
   const [methods, setMethods] = useState<string[]>([]);
   const [mealType, setMealType] = useState("any");
+  const [fastingRecipe, setFastingRecipe] = useState(false);
   const [coverUrl, setCoverUrl] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [calories, setCalories] = useState(0);
@@ -116,6 +117,7 @@ export default function RecipeEditor() {
     );
     setMethods(Array.isArray(recipe.methods) ? recipe.methods : []);
     setMealType(recipe.mealType || "any");
+    setFastingRecipe(Boolean(recipe.recipe));
     setCoverUrl(recipe.imageUrl || recipe.thumbnailUrl || "");
     setImages(Array.isArray(recipe.images) ? recipe.images.filter(Boolean) : []);
     setCalories(recipe.nutrition?.calories ?? recipe.calories ?? 0);
@@ -200,6 +202,7 @@ export default function RecipeEditor() {
       difficulty,
       methods,
       mealType,
+      recipe: fastingRecipe,
       imageUrl: coverUrl.trim(),
       thumbnailUrl: coverUrl.trim(),
       images: images.map((url) => url.trim()).filter(Boolean),
@@ -357,6 +360,16 @@ export default function RecipeEditor() {
             <MenuItem value="lunch">Lunch</MenuItem>
             <MenuItem value="dinner">Dinner</MenuItem>
             <MenuItem value="snack">Snack</MenuItem>
+          </TextField>
+          <TextField
+            select
+            label="Fasting recipe"
+            value={fastingRecipe ? "yes" : "no"}
+            onChange={(e) => setFastingRecipe(e.target.value === "yes")}
+            fullWidth
+          >
+            <MenuItem value="no">No</MenuItem>
+            <MenuItem value="yes">Yes</MenuItem>
           </TextField>
           <TextField
             select
