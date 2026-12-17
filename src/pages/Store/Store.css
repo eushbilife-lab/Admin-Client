@@ -264,6 +264,16 @@
   margin-bottom: 18px;
 }
 
+.store-order-kpis--novus {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+  .store-order-kpis--novus {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .store-order-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -302,6 +312,29 @@
 
 .store-order-kpi.is-ok strong {
   color: #1b5e20;
+}
+
+.store-order-kpi.is-danger strong {
+  color: #b42318;
+}
+
+.store-money {
+  color: #1b5e20;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.store-money--total {
+  font-weight: 700;
+}
+
+.store-table-nowrap {
+  white-space: nowrap;
+}
+
+.store-table-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
 }
 
 .store-order-tabs {

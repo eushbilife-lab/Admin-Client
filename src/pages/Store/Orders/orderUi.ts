@@ -36,6 +36,66 @@ export function money(amount: number, currency = "PKR") {
   return `${currency} ${Number(amount || 0).toLocaleString()}`;
 }
 
+/** Novus-style money cell (Rs 2,990.00). */
+export function moneyRs(amount: unknown) {
+  const n = Number(amount) || 0;
+  return `Rs ${n.toLocaleString("en-PK", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function orderNumberLabel(orderNumber?: string) {
+  const raw = String(orderNumber || "").trim();
+  if (!raw) return "—";
+  return raw.startsWith("#") ? raw : `#${raw}`;
+}
+
+/** Same shape Novus shows as Source Order ID. */
+export function sourceOrderId(order: any) {
+  const id = String(order?._id || order?.id || "").trim();
+  return id ? `web:${id}` : "—";
+}
+
+export function methodLabel(paymentMethod?: string) {
+  const m = String(paymentMethod || "cod").toLowerCase();
+  return m === "cod" ? "COD" : m.toUpperCase();
+}
+
+/** Channel / payment snapshot (Novus "Channel Status"). */
+export function channelStatusLabel(order: any) {
+  const pay = String(order?.paymentStatus || "unpaid").toLowerCase();
+  if (pay === "paid") return "Paid";
+  if (pay === "refunded") return "Refunded";
+  return "Pending";
+}
+
+/** Local fulfillment → Novus-style courier column (no Novus write-back). */
+export function courierStatusLabel(status?: string) {
+  const s = String(status || "").toLowerCase();
+  if (s === "shipped") return "Shipped";
+  if (s === "delivered") return "Delivered";
+  if (s === "cancelled") return "—";
+  return "No courier";
+}
+
+export function statusLabel(status?: string) {
+  const s = String(status || "placed").toLowerCase();
+  if (s === "placed" || s === "processing") return "Pending";
+  if (s === "shipped") return "Shipped";
+  if (s === "delivered") return "Delivered";
+  if (s === "cancelled") return "Cancelled";
+  return s || "Pending";
+}
+
+export function lineQty(items: any[] = []) {
+  return items.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
+}
+
+export function primaryLine(items: any[] = []) {
+  return items[0] || null;
+}
+
 export function statusTone(status: string) {
   if (status === "cancelled") return "danger" as const;
   if (status === "delivered") return "ok" as const;

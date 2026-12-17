@@ -35,15 +35,28 @@ import {
   NEXT_STATUS,
   ORDER_TABS,
   PAYMENT_FILTERS,
+  channelStatusLabel,
   copyText,
-  formatRelative,
+  courierStatusLabel,
   formatWhen,
-  itemsSummary,
-  money,
+  lineQty,
+  methodLabel,
+  moneyRs,
+  orderNumberLabel,
   paymentTone,
+  primaryLine,
+  sourceOrderId,
+  statusLabel,
   statusTone,
 } from "./orderUi";
 import "../Store.css";
+
+const TABLE_COLS = 26;
+
+function dash(value: unknown) {
+  const s = String(value ?? "").trim();
+  return s ? s : "—";
+}
 
 export default function StoreOrders() {
   const navigate = useNavigate();
@@ -91,12 +104,27 @@ export default function StoreOrders() {
 
   const kpi = useMemo(() => {
     const total = tabCounts.all ?? count ?? 0;
-    const needsAction =
-      (tabCounts.placed || 0) + (tabCounts.processing || 0);
-    const inTransit = tabCounts.shipped || 0;
-    const done = tabCounts.delivered || 0;
-    return { total, needsAction, inTransit, done };
-  }, [tabCounts, count]);
+    const orderValue = items.reduce(
+      (sum, row: any) => sum + (Number(row.total) || 0),
+      0
+    );
+    const prepaid = items.filter(
+      (row: any) => String(row.paymentMethod || "cod").toLowerCase() !== "cod"
+    ).length;
+    const cod = items.filter(
+      (row: any) => String(row.paymentMethod || "cod").toLowerCase() === "cod"
+    ).length;
+    return {
+      total,
+      orderValue,
+      prepaid,
+      cod,
+      pendingConfirm: tabCounts.placed || 0,
+      pendingShip: tabCounts.processing || 0,
+      delivered: tabCounts.delivered || 0,
+      cancelled: tabCounts.cancelled || 0,
+    };
+  }, [tabCounts, count, items]);
 
   const openDetail = (id: string) => navigate(`/store/orders/${id}`);
 
@@ -139,7 +167,7 @@ export default function StoreOrders() {
     <PageShell
       kicker="Store"
       title="Orders"
-      subtitle="Track fulfillment, payments, and partner sync for every store order."
+      subtitle="Every order from the store channel, with customer, products, money and status side by side — same fields as Novus / Shopify-shaped orders."
       actions={
         <Tooltip title="Refresh">
           <IconButton
@@ -154,22 +182,38 @@ export default function StoreOrders() {
         </Tooltip>
       }
     >
-      <div className="store-order-kpis">
+      <div className="store-order-kpis store-order-kpis--novus">
         <article className="store-order-kpi">
-          <span>Total</span>
+          <span>Total Orders</span>
           <strong>{kpi.total}</strong>
         </article>
+        <article className="store-order-kpi">
+          <span>Total Order Value</span>
+          <strong>{moneyRs(kpi.orderValue)}</strong>
+        </article>
+        <article className="store-order-kpi">
+          <span>PrePaid</span>
+          <strong>{kpi.prepaid}</strong>
+        </article>
+        <article className="store-order-kpi is-ok">
+          <span>COD</span>
+          <strong>{kpi.cod}</strong>
+        </article>
         <article className="store-order-kpi is-warn">
-          <span>Needs action</span>
-          <strong>{kpi.needsAction}</strong>
+          <span>Pending Confirmation</span>
+          <strong>{kpi.pendingConfirm}</strong>
         </article>
         <article className="store-order-kpi is-info">
-          <span>In transit</span>
-          <strong>{kpi.inTransit}</strong>
+          <span>Pending Shipment</span>
+          <strong>{kpi.pendingShip}</strong>
         </article>
         <article className="store-order-kpi is-ok">
           <span>Delivered</span>
-          <strong>{kpi.done}</strong>
+          <strong>{kpi.delivered}</strong>
+        </article>
+        <article className="store-order-kpi is-danger">
+          <span>Cancelled</span>
+          <strong>{kpi.cancelled}</strong>
         </article>
       </div>
 
@@ -198,7 +242,7 @@ export default function StoreOrders() {
       <div className="store-toolbar store-toolbar--orders">
         <input
           className="store-search"
-          placeholder="Search order #, name, phone, city"
+          placeholder="Search by order #, customer, phone, email, address, product, city…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => {
@@ -226,32 +270,58 @@ export default function StoreOrders() {
         <TableContainer sx={{ maxHeight: "68vh", overflowX: "auto" }}>
           <Table aria-label="store orders" sx={adminTableSx} stickyHeader>
             <TableLoadingWrapper
-              coloumns={9}
+              coloumns={TABLE_COLS}
               loading={loading && items.length === 0}
               length={items.length}
-              message="No orders match these filters."
+              message="No orders yet. Place one from the store or Swagger."
             >
               <TableHead>
                 <TableRow>
-                  <StyledTableCell>Order</StyledTableCell>
-                  <StyledTableCell>Placed</StyledTableCell>
+                  <StyledTableCell>Order #</StyledTableCell>
+                  <StyledTableCell>Date</StyledTableCell>
+                  <StyledTableCell>Source Order ID</StyledTableCell>
                   <StyledTableCell>Customer</StyledTableCell>
-                  <StyledTableCell>Items</StyledTableCell>
-                  <StyledTableCell>Total</StyledTableCell>
-                  <StyledTableCell>Payment</StyledTableCell>
-                  <StyledTableCell>Status</StyledTableCell>
+                  <StyledTableCell>Phone</StyledTableCell>
+                  <StyledTableCell>Email</StyledTableCell>
+                  <StyledTableCell>Address 1</StyledTableCell>
+                  <StyledTableCell>Address 2</StyledTableCell>
                   <StyledTableCell>City</StyledTableCell>
+                  <StyledTableCell>Province</StyledTableCell>
+                  <StyledTableCell>ZIP</StyledTableCell>
+                  <StyledTableCell>Product</StyledTableCell>
+                  <StyledTableCell>Qty</StyledTableCell>
+                  <StyledTableCell>Unit Price</StyledTableCell>
+                  <StyledTableCell>Discount</StyledTableCell>
+                  <StyledTableCell>Subtotal</StyledTableCell>
+                  <StyledTableCell>Total Disc.</StyledTableCell>
+                  <StyledTableCell>Shipping</StyledTableCell>
+                  <StyledTableCell>Tax</StyledTableCell>
+                  <StyledTableCell>Net Total</StyledTableCell>
+                  <StyledTableCell>Method</StyledTableCell>
+                  <StyledTableCell>Status</StyledTableCell>
+                  <StyledTableCell>Channel Status</StyledTableCell>
+                  <StyledTableCell>Courier Status</StyledTableCell>
+                  <StyledTableCell>ERP Status</StyledTableCell>
                   <StyledTableCellAction>Action</StyledTableCellAction>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {items.map((row: any) => {
+                  const addr = row.shippingAddress || {};
                   const name =
-                    row.customer?.name ||
-                    row.shippingAddress?.fullName ||
-                    "Customer";
-                  const phone =
-                    row.customer?.phone || row.shippingAddress?.phone || "";
+                    row.customer?.name || addr.fullName || "Customer";
+                  const phone = row.customer?.phone || addr.phone || "";
+                  const email = row.customer?.email || "";
+                  const line = primaryLine(row.items);
+                  const qty = lineQty(row.items);
+                  const multi = (row.items || []).length > 1;
+                  const lineDiscount = Number(line?.discount) || 0;
+                  const productLabel = line
+                    ? multi
+                      ? `${line.name} +${(row.items || []).length - 1}`
+                      : line.name
+                    : "—";
+                  const sourceId = sourceOrderId(row);
                   return (
                     <StyledTableRow
                       key={row._id}
@@ -261,13 +331,15 @@ export default function StoreOrders() {
                     >
                       <StyledTableCell>
                         <div className="store-order-id-cell">
-                          <strong>{row.orderNumber}</strong>
+                          <strong>{orderNumberLabel(row.orderNumber)}</strong>
                           <Tooltip title="Copy order number">
                             <IconButton
                               size="small"
                               onClick={async (e) => {
                                 e.stopPropagation();
-                                const ok = await copyText(row.orderNumber || "");
+                                const ok = await copyText(
+                                  orderNumberLabel(row.orderNumber)
+                                );
                                 if (ok)
                                   ToasterService.showSuccess("Order # copied");
                               }}
@@ -276,47 +348,100 @@ export default function StoreOrders() {
                             </IconButton>
                           </Tooltip>
                         </div>
-                        <div className="store-table-muted">
-                          {(row.paymentMethod || "cod").toUpperCase()}
-                        </div>
                       </StyledTableCell>
                       <StyledTableCell>
-                        <div title={formatWhen(row.createdAt)}>
-                          {formatRelative(row.createdAt) ||
-                            formatWhen(row.createdAt)}
-                        </div>
-                        <div className="store-table-muted">
+                        <div className="store-table-nowrap">
                           {formatWhen(row.createdAt)}
                         </div>
                       </StyledTableCell>
                       <StyledTableCell>
-                        <div className="store-table-primary">{name}</div>
-                        {phone ? (
-                          <div className="store-table-muted">{phone}</div>
-                        ) : null}
-                      </StyledTableCell>
-                      <StyledTableCell sx={{ maxWidth: 220 }}>
-                        <div className="store-table-clamp">
-                          {itemsSummary(row.items)}
+                        <div
+                          className="store-table-muted store-table-mono"
+                          title={sourceId}
+                        >
+                          {sourceId.length > 18
+                            ? `${sourceId.slice(0, 18)}…`
+                            : sourceId}
                         </div>
                       </StyledTableCell>
                       <StyledTableCell>
-                        <strong>{money(row.total, row.currency)}</strong>
+                        <div className="store-table-primary">{name}</div>
                       </StyledTableCell>
-                      <StyledTableCell onClick={(e) => e.stopPropagation()}>
-                        <StatusChip
-                          tone={paymentTone(row.paymentStatus)}
-                          label={row.paymentStatus || "unpaid"}
-                        />
+                      <StyledTableCell>{dash(phone)}</StyledTableCell>
+                      <StyledTableCell>
+                        <div className="store-table-clamp" title={email}>
+                          {dash(email)}
+                        </div>
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        <div className="store-table-clamp" title={addr.line1}>
+                          {dash(addr.line1)}
+                        </div>
+                      </StyledTableCell>
+                      <StyledTableCell>{dash(addr.line2)}</StyledTableCell>
+                      <StyledTableCell>{dash(addr.city)}</StyledTableCell>
+                      <StyledTableCell>{dash(addr.state)}</StyledTableCell>
+                      <StyledTableCell>{dash(addr.postalCode)}</StyledTableCell>
+                      <StyledTableCell>
+                        <div className="store-table-primary">{productLabel}</div>
+                        {line?.variantLabel ? (
+                          <div className="store-table-muted">
+                            {line.variantLabel}
+                          </div>
+                        ) : null}
+                      </StyledTableCell>
+                      <StyledTableCell>{qty || "—"}</StyledTableCell>
+                      <StyledTableCell>
+                        <span className="store-money">
+                          {multi
+                            ? "—"
+                            : line
+                              ? moneyRs(line.unitPrice)
+                              : "—"}
+                        </span>
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        {multi || !lineDiscount
+                          ? "—"
+                          : moneyRs(lineDiscount)}
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        <span className="store-money">
+                          {moneyRs(row.subtotal)}
+                        </span>
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        {moneyRs(row.discount)}
+                      </StyledTableCell>
+                      <StyledTableCell>{moneyRs(row.shipping)}</StyledTableCell>
+                      <StyledTableCell>{moneyRs(0)}</StyledTableCell>
+                      <StyledTableCell>
+                        <span className="store-money store-money--total">
+                          {moneyRs(row.total)}
+                        </span>
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        {methodLabel(row.paymentMethod)}
                       </StyledTableCell>
                       <StyledTableCell onClick={(e) => e.stopPropagation()}>
                         <StatusChip
                           tone={statusTone(row.status)}
-                          label={row.status}
+                          label={statusLabel(row.status)}
+                        />
+                      </StyledTableCell>
+                      <StyledTableCell onClick={(e) => e.stopPropagation()}>
+                        <StatusChip
+                          tone={paymentTone(row.paymentStatus)}
+                          label={channelStatusLabel(row)}
                         />
                       </StyledTableCell>
                       <StyledTableCell>
-                        {row.shippingAddress?.city || "—"}
+                        {courierStatusLabel(row.status)}
+                      </StyledTableCell>
+                      <StyledTableCell>
+                        <span className="store-table-muted" title="Novus does not write ERP status back to Eushbi in this contract">
+                          —
+                        </span>
                       </StyledTableCell>
                       <StyledTableCellAction
                         onClick={(e) => e.stopPropagation()}
