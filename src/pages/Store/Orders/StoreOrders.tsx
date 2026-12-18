@@ -309,9 +309,10 @@ export default function StoreOrders() {
               <TableBody>
                 {items.map((row: any) => {
                   const addr = row.shippingAddress || {};
+                  // Order shipping snapshot wins (Novus desk edits land here)
                   const name =
-                    row.customer?.name || addr.fullName || "Customer";
-                  const phone = row.customer?.phone || addr.phone || "";
+                    addr.fullName || row.customer?.name || "Customer";
+                  const phone = addr.phone || row.customer?.phone || "";
                   const email = row.customer?.email || "";
                   const line = primaryLine(row.items);
                   const qty = lineQty(row.items);

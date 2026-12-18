@@ -210,8 +210,8 @@ export default function StoreOrderDetail() {
 
   const address = order.shippingAddress || {};
   const customer = order.customer || {};
-  const customerName = customer.name || address.fullName || "—";
-  const customerPhone = customer.phone || address.phone || "";
+  const customerName = address.fullName || customer.name || "—";
+  const customerPhone = address.phone || customer.phone || "";
   const customerEmail = customer.email || "—";
   const step = fulfillmentStepIndex(order.status);
   const next = NEXT_STATUS[order.status];
