@@ -212,7 +212,8 @@ export default function StoreOrderDetail() {
   const customer = order.customer || {};
   const customerName = address.fullName || customer.name || "—";
   const customerPhone = address.phone || customer.phone || "";
-  const customerEmail = customer.email || "—";
+  const customerEmail =
+    order.contactEmail || customer.email || "—";
   const step = fulfillmentStepIndex(order.status);
   const next = NEXT_STATUS[order.status];
   const wa = whatsappUrl(

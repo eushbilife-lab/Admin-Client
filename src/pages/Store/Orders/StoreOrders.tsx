@@ -313,7 +313,7 @@ export default function StoreOrders() {
                   const name =
                     addr.fullName || row.customer?.name || "Customer";
                   const phone = addr.phone || row.customer?.phone || "";
-                  const email = row.customer?.email || "";
+                  const email = row.contactEmail || row.customer?.email || "";
                   const line = primaryLine(row.items);
                   const qty = lineQty(row.items);
                   const multi = (row.items || []).length > 1;
