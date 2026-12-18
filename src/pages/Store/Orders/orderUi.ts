@@ -70,13 +70,26 @@ export function channelStatusLabel(order: any) {
   return "Pending";
 }
 
-/** Local fulfillment → Novus-style courier column (no Novus write-back). */
-export function courierStatusLabel(status?: string) {
-  const s = String(status || "").toLowerCase();
+/** Prefer Novus mirror; fall back to local fulfillment. */
+export function courierStatusLabel(orderOrStatus?: any) {
+  if (orderOrStatus && typeof orderOrStatus === "object") {
+    const fromNovus = String(orderOrStatus.novusCourierStatus || "").trim();
+    if (fromNovus) return fromNovus;
+    const track = String(orderOrStatus.novusTrackingNumber || "").trim();
+    if (track) return `Shipped (${track})`;
+    return courierStatusLabel(orderOrStatus.status);
+  }
+  const s = String(orderOrStatus || "").toLowerCase();
   if (s === "shipped") return "Shipped";
   if (s === "delivered") return "Delivered";
   if (s === "cancelled") return "—";
   return "No courier";
+}
+
+export function erpStatusLabel(order?: any) {
+  const fromNovus = String(order?.novusErpStatus || "").trim();
+  if (fromNovus) return fromNovus;
+  return "—";
 }
 
 export function statusLabel(status?: string) {

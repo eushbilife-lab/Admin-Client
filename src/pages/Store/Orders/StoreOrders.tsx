@@ -38,6 +38,7 @@ import {
   channelStatusLabel,
   copyText,
   courierStatusLabel,
+  erpStatusLabel,
   formatWhen,
   lineQty,
   methodLabel,
@@ -436,11 +437,22 @@ export default function StoreOrders() {
                         />
                       </StyledTableCell>
                       <StyledTableCell>
-                        {courierStatusLabel(row.status)}
+                        {courierStatusLabel(row)}
                       </StyledTableCell>
                       <StyledTableCell>
-                        <span className="store-table-muted" title="Novus does not write ERP status back to Eushbi in this contract">
-                          —
+                        <span
+                          className={
+                            erpStatusLabel(row) === "—"
+                              ? "store-table-muted"
+                              : undefined
+                          }
+                          title={
+                            row.novusSyncedAt
+                              ? `Last Novus sync ${row.novusSyncedAt}`
+                              : "Waiting for Novus write-back"
+                          }
+                        >
+                          {erpStatusLabel(row)}
                         </span>
                       </StyledTableCell>
                       <StyledTableCellAction

@@ -697,6 +697,50 @@ export default function StoreOrderDetail() {
               </p>
             </div>
           </section>
+
+          <section className="store-order-card" style={{ marginTop: 16 }}>
+            <header className="store-order-card__head">
+              <h3>Novus sync</h3>
+            </header>
+            <dl className="store-order-meta">
+              <div>
+                <dt>Courier</dt>
+                <dd>{order.novusCourierStatus || "—"}</dd>
+              </div>
+              <div>
+                <dt>ERP status</dt>
+                <dd>{order.novusErpStatus || "—"}</dd>
+              </div>
+              <div>
+                <dt>Tracking</dt>
+                <dd>
+                  {order.novusTrackingUrl ? (
+                    <a
+                      href={order.novusTrackingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {order.novusTrackingNumber || "Open tracking"}
+                    </a>
+                  ) : (
+                    order.novusTrackingNumber || "—"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Last event</dt>
+                <dd>{order.novusLastEventType || "—"}</dd>
+              </div>
+              <div>
+                <dt>Last synced</dt>
+                <dd>
+                  {order.novusSyncedAt
+                    ? formatWhen(order.novusSyncedAt)
+                    : "Never — waiting for Novus write-back"}
+                </dd>
+              </div>
+            </dl>
+          </section>
         </div>
       ) : null}
     </PageShell>
