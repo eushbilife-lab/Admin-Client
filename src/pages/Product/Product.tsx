@@ -42,6 +42,9 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import AddIcon from "@mui/icons-material/Add";
 import { MODAL, modalActions } from "redux/slices/modal";
 import { draftProductActions } from "redux/slices/draftProduct";
+import CatalogToolbar, {
+  CatalogMetaPill,
+} from "@core/templates/CatalogToolbar";
 import "./Product.css";
 
 function statusTone(status?: string): "ok" | "warn" | "danger" | "info" {
@@ -66,7 +69,8 @@ export default function Product() {
   const catalogQuery = searchParams.get("q")?.trim() || "";
   const userRole = useAppSelector((state) => state?.auth?.user?.role);
   const [activeTab, setActiveTab] = useState(0);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
   const { t } = useTranslation();
   const { filters, refresh } = useAppSelector((state) => state.product);
   const { filters: draftFilters, refresh: draftRefresh } = useAppSelector(
@@ -120,15 +124,25 @@ export default function Product() {
   const showDraftTab = Boolean(userRole?.includes("admin"));
 
   const columns = useMemo(
-    () => [
-      { id: "food", label: "Food" },
-      { id: "barcode", label: "Barcode" },
-      { id: "category", label: "Category" },
-      { id: "label", label: "Label" },
-      { id: "status", label: "Status" },
-      { id: "action", label: "Action" },
-    ],
-    []
+    () =>
+      classic
+        ? [
+            { id: "food", label: "Food" },
+            { id: "barcode", label: "Barcode" },
+            { id: "category", label: "Category" },
+            { id: "label", label: "Label" },
+            { id: "status", label: "Status" },
+            { id: "action", label: "Action" },
+          ]
+        : [
+            { id: "food", label: "Food" },
+            { id: "calories", label: "Calories" },
+            { id: "serving", label: "Serving" },
+            { id: "nutrition", label: "Nutrition" },
+            { id: "status", label: "Status" },
+            { id: "action", label: "Action" },
+          ],
+    [classic]
   );
 
   const openEditor = useCallback(
@@ -146,7 +160,7 @@ export default function Product() {
 
   const renderRow = useCallback(
     (item: any) => {
-      const thumb = item.productImages?.[0] || item.image_url || item.image;
+      const thumb = item.image || item.productImages?.[0] || item.image_url;
       const category =
         englishName(item?.HNSSProductCategory) ||
         englishName(item?.levels?.level1_id) ||
@@ -161,7 +175,15 @@ export default function Product() {
       const hasFacts =
         item.hasNutritionFacts ||
         item.nfCount > 0 ||
-        (Array.isArray(item.nf) && item.nf.length > 0);
+        (Array.isArray(item.nf) && item.nf.length > 0) ||
+        (item.nutrients?.length || 0) +
+          (item.vitamins?.length || 0) +
+          (item.minerals?.length || 0) >
+          0;
+      const nutrientCount =
+        (item.nutrients?.length || 0) +
+        (item.vitamins?.length || 0) +
+        (item.minerals?.length || 0);
 
       return (
         <StyledTableRow
@@ -184,41 +206,81 @@ export default function Product() {
                 <div className="catalog-food__thumb catalog-food__thumb--empty" />
               )}
               <div className="catalog-food__text">
-                <div className="catalog-food__name">{item?.productName}</div>
-                <div className="catalog-food__sub">
-                  {[item?.brand, item?.manufacturer, item?.flavour, item?.foodType]
-                    .filter(Boolean)
-                    .join(" · ") || "—"}
-                </div>
+                <div className="catalog-food__name">{item?.productName || item?.name}</div>
+                {classic ? (
+                  <div className="catalog-food__sub">
+                    {[item?.brand, item?.manufacturer, item?.flavour, item?.foodType]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
+                  </div>
+                ) : (
+                  <div className="catalog-food__sub">
+                    {[
+                      item.calories != null ? `${item.calories} kcal` : null,
+                      item.amount != null
+                        ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
+                  </div>
+                )}
                 {item?.doc_number != null ? (
                   <div className="catalog-food__id">#{item.doc_number}</div>
                 ) : null}
               </div>
             </div>
           </StyledTableCell>
-          <StyledTableCell>
-            <code className="catalog-barcode">{item?.barcode || "—"}</code>
-          </StyledTableCell>
-          <StyledTableCell>
-            <div className="catalog-cat">
-              <strong>{category}</strong>
-              {levelPath ? <span>{levelPath}</span> : null}
-            </div>
-          </StyledTableCell>
-          <StyledTableCell>
-            <div className="catalog-chips">
-              <StatusChip
-                label={hasFacts ? "Facts" : "No facts"}
-                tone={hasFacts ? "ok" : "warn"}
-              />
-              <StatusChip
-                label={
-                  item.foplCount > 0 ? `FOPL ${item.foplCount}` : "No FOPL"
-                }
-                tone={item.foplCount > 0 ? "info" : "warn"}
-              />
-            </div>
-          </StyledTableCell>
+          {classic ? (
+            <>
+              <StyledTableCell>
+                <code className="catalog-barcode">{item?.barcode || "—"}</code>
+              </StyledTableCell>
+              <StyledTableCell>
+                <div className="catalog-cat">
+                  <strong>{category}</strong>
+                  {levelPath ? <span>{levelPath}</span> : null}
+                </div>
+              </StyledTableCell>
+              <StyledTableCell>
+                <div className="catalog-chips">
+                  <StatusChip
+                    label={hasFacts ? "Facts" : "No facts"}
+                    tone={hasFacts ? "ok" : "warn"}
+                  />
+                  <StatusChip
+                    label={
+                      item.foplCount > 0 ? `FOPL ${item.foplCount}` : "No FOPL"
+                    }
+                    tone={item.foplCount > 0 ? "info" : "warn"}
+                  />
+                </div>
+              </StyledTableCell>
+            </>
+          ) : (
+            <>
+              <StyledTableCell>
+                {item.calories != null ? `${item.calories} kcal` : "—"}
+              </StyledTableCell>
+              <StyledTableCell>
+                {item.amount != null
+                  ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}`
+                  : "—"}
+              </StyledTableCell>
+              <StyledTableCell>
+                <div className="catalog-chips">
+                  <StatusChip
+                    label={
+                      nutrientCount > 0
+                        ? `${nutrientCount} lines`
+                        : "No nutrition"
+                    }
+                    tone={nutrientCount > 0 ? "ok" : "warn"}
+                  />
+                </div>
+              </StyledTableCell>
+            </>
+          )}
           <StyledTableCell>
             <StatusChip
               label={t(item?.status) || item?.status || "—"}
@@ -289,6 +351,7 @@ export default function Product() {
     },
     [
       activeTab,
+      classic,
       dispatch,
       openEditor,
       t,
@@ -370,6 +433,7 @@ export default function Product() {
 
   useEffect(() => {
     if (!catalogQuery) return;
+    setSearchInput(catalogQuery);
     dispatch(
       productActions.setFilters({
         page: 1,
@@ -378,6 +442,36 @@ export default function Product() {
       })
     );
   }, [catalogQuery, dispatch, filters.page_size]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = searchInput.trim();
+      const current = String(
+        (activeTab === 2 ? draftFilters : filters).productName || ""
+      ).trim();
+      if (next === current) return;
+      if (activeTab === 2) {
+        dispatch(
+          draftProductActions.setFilters({
+            ...draftFilters,
+            page: 1,
+            ...(next ? { productName: next } : { productName: undefined }),
+          })
+        );
+      } else {
+        dispatch(
+          productActions.setFilters({
+            ...filters,
+            page: 1,
+            ...(next ? { productName: next } : { productName: undefined }),
+          })
+        );
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+    // Search only — avoid re-running when page flips.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput, activeTab, dispatch]);
 
   useEffect(() => {
     if (refresh > 0 && activeTab !== 2) void refetchProducts();
@@ -395,23 +489,23 @@ export default function Product() {
     };
   }, [dispatch]);
 
-  const activeMeta = TAB_META[activeTab] || TAB_META[0];
   const emptyMessage =
     activeTab === 1
       ? "Nothing in review — pending submissions will land here."
       : activeTab === 2
         ? "No drafts yet — save one from Add food to continue later."
-        : t("No Products Data currently available");
+        : searchInput.trim()
+          ? "No foods match your search."
+          : t("No Products Data currently available");
+
+  const statusChip =
+    activeTab === 0 ? "approved" : activeTab === 1 ? "pending" : "draft";
 
   return (
     <PageShell
       kicker="Foods"
       title={classic ? "Catalog 2" : "Catalog"}
-      subtitle={
-        classic
-          ? "Foods picked from the brand, ingredient, and certificate pages."
-          : "Foods typed in, including barcode scans from the world API."
-      }
+      subtitle="Search and filter the list. Add food opens a separate page."
       actions={
         <Button
           variant="contained"
@@ -422,13 +516,20 @@ export default function Product() {
         </Button>
       }
     >
-      <div className="catalog-page">
-        <div className="catalog-page__intro">
-          <p className="catalog-page__intro-copy">
-            Keep pack shots, barcodes, and nutrition accurate. Switch tabs to
-            review submissions, polish drafts, or manage live approved foods.
-          </p>
-          <div className="catalog-page__intro-actions">
+      <CatalogToolbar
+        hint="Search by name, or filter by status. Open Food Facts barcodes show here too."
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        searchPlaceholder="Search foods… (⌘K)"
+        searchAriaLabel="Search foods"
+        meta={
+          <>
+            <CatalogMetaPill>{currentCount} total</CatalogMetaPill>
+            <CatalogMetaPill>{currentProducts?.length || 0} showing</CatalogMetaPill>
+          </>
+        }
+        actions={
+          <>
             <Button
               size="small"
               variant="outlined"
@@ -446,108 +547,88 @@ export default function Product() {
             >
               {showFilters ? "Hide filters" : "Filters"}
             </Button>
-          </div>
-        </div>
+          </>
+        }
+        chips={[
+          { id: "approved", label: t("Approved") || "Approved" },
+          { id: "pending", label: t("Under review") || "Under review" },
+          ...(showDraftTab
+            ? [{ id: "draft", label: t("Draft") || "Draft" }]
+            : []),
+        ]}
+        activeChip={statusChip}
+        onChipChange={(id) =>
+          handleTabChange(id === "pending" ? 1 : id === "draft" ? 2 : 0)
+        }
+      />
 
-        <div className="catalog-page__kpis">
-          <div className="catalog-page__kpi is-active">
-            <span>{activeMeta.label}</span>
-            <strong>{currentCount ?? 0}</strong>
-          </div>
-          <div className="catalog-page__kpi">
-            <span>Page</span>
-            <strong>
-              {Number(currentFilters.page) || 1} / {pageCount}
-            </strong>
-          </div>
-          <div className="catalog-page__kpi">
-            <span>Per page</span>
-            <strong>{pageSize}</strong>
-          </div>
-        </div>
-
-        <div className="catalog-page__tabs" role="tablist" aria-label="Food status">
-          {TAB_META.filter((tab) => tab.id !== 2 || showDraftTab).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              className={`catalog-page__tab${
-                activeTab === tab.id ? " is-active" : ""
-              }`}
-              onClick={() => handleTabChange(tab.id)}
-            >
-              {t(tab.label) || tab.label}
-              {activeTab === tab.id ? (
-                <em className="catalog-page__tab-count">{currentCount ?? 0}</em>
-              ) : null}
-            </button>
-          ))}
-        </div>
-
-        {showFilters ? (
-          <div className="catalog-page__filters-panel">
-            <ProductFilters
-              count={currentCount}
-              productActions={
-                activeTab === 2 ? draftProductActions : productActions
-              }
-              refreshLoader={currentRefreshLoader}
-              filters={currentFilters}
-              activeTab={activeTab}
-            />
-          </div>
-        ) : null}
-
-        <div className="catalog-page__surface">
-          <TableWrapper
-            refreshing={
-              currentRefreshLoader ||
-              (currentLoading && (currentProducts?.length ?? 0) > 0)
+      {showFilters ? (
+        <div className="catalog-page__filters-panel" style={{ marginBottom: 12 }}>
+          <ProductFilters
+            count={currentCount}
+            productActions={
+              activeTab === 2 ? draftProductActions : productActions
             }
-          >
-            <TableContainer className="catalog-table-scroll">
-              <Table aria-label="Catalog foods" sx={adminTableSx} stickyHeader>
-                <TableLoadingWrapper
-                  coloumns={columns.length}
-                  loading={currentLoading}
-                  length={currentProducts?.length}
-                  message={emptyMessage}
-                >
-                  <TableHead>
-                    <TableRow>
-                      {columns.map((column) =>
-                        column.id === "action" ? (
-                          <StyledTableCellAction key={column.id}>
-                            {column.label}
-                          </StyledTableCellAction>
-                        ) : (
-                          <StyledTableCell key={column.id}>
-                            {column.label}
-                          </StyledTableCell>
-                        )
-                      )}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {currentProducts?.map((item) => renderRow(item))}
-                  </TableBody>
-                </TableLoadingWrapper>
-              </Table>
-            </TableContainer>
-            <ListPagination
-              count={currentCount}
-              page={Number(currentFilters.page) || 1}
-              pageSize={pageSize}
-              disabled={currentRefreshLoader}
-              label="foods"
-              onPageChange={handlePageChange}
-              onPageSizeChange={handlePageSizeChange}
-            />
-          </TableWrapper>
+            refreshLoader={currentRefreshLoader}
+            filters={currentFilters}
+            activeTab={activeTab}
+          />
         </div>
-      </div>
+      ) : null}
+
+      <TableWrapper
+        refreshing={
+          currentRefreshLoader ||
+          (currentLoading && (currentProducts?.length ?? 0) > 0)
+        }
+      >
+        <TableContainer
+          sx={{ width: "100%", maxHeight: "calc(100vh - 240px)", overflow: "auto" }}
+        >
+          <Table
+            aria-label="Catalog foods"
+            stickyHeader
+            sx={{ ...adminTableSx, minWidth: 960 }}
+          >
+            {currentLoading && (currentProducts?.length ?? 0) === 0 ? null : (
+              <TableHead>
+                <TableRow>
+                  {columns.map((column) =>
+                    column.id === "action" ? (
+                      <StyledTableCellAction key={column.id}>
+                        {column.label}
+                      </StyledTableCellAction>
+                    ) : (
+                      <StyledTableCell key={column.id}>
+                        {column.label}
+                      </StyledTableCell>
+                    )
+                  )}
+                </TableRow>
+              </TableHead>
+            )}
+            <TableLoadingWrapper
+              coloumns={columns.length}
+              loading={currentLoading}
+              length={currentProducts?.length}
+              message={emptyMessage}
+            >
+              <TableBody>
+                {currentProducts?.map((item) => renderRow(item))}
+              </TableBody>
+            </TableLoadingWrapper>
+          </Table>
+        </TableContainer>
+        <ListPagination
+          count={currentCount}
+          page={Math.min(Number(currentFilters.page) || 1, pageCount)}
+          pageSize={pageSize}
+          disabled={currentRefreshLoader}
+          label={currentCount === 1 ? "food" : "foods"}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      </TableWrapper>
     </PageShell>
   );
 }

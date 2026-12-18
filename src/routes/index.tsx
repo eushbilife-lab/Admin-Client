@@ -8,6 +8,7 @@ const ForgotPassword = lazy(() => import("pages/ForgotPassword"));
 const Product = lazy(() => import("pages/Product"));
 const AddProduct = lazy(() => import("pages/AddProduct"));
 const UpdateProduct = lazy(() => import("pages/AddProduct"));
+const CatalogProductForm = lazy(() => import("pages/Product/CatalogProductForm"));
 const UpdateDraftProduct = lazy(() => import("pages/AddProduct"));
 
 
@@ -185,9 +186,9 @@ export const private_routes: IRoute[] = [
   { path: "/biggest-differences", element: <Lifestyle /> },
   { path: "/products", element: <Product /> },
   { path: "/catalog-2", element: <Product /> },
-  { path: "/add-product", element: <AddProduct /> },
+  { path: "/add-product", element: <CatalogProductForm /> },
   { path: "/add-catalog-2", element: <AddProduct /> },
-  { path: "/update-product/:id", element: <UpdateProduct /> },
+  { path: "/update-product/:id", element: <CatalogProductForm /> },
   { path: "/update-catalog-2/:id", element: <UpdateProduct /> },
   { path: "/update-draftProduct/:id", element: <UpdateDraftProduct /> },
   { path: "/ingredients", element: <Ingredients /> },
@@ -277,7 +278,7 @@ export const data_entry_private_routes: IRoute[] = [
   { path: "/inbox", element: <Inbox /> },
   { path: "/products", element: <Product /> },
   { path: "/catalog-2", element: <Product /> },
-  { path: "/add-product", element: <AddProduct /> },
+  { path: "/add-product", element: <CatalogProductForm /> },
   { path: "/add-catalog-2", element: <AddProduct /> },
 ];
 
@@ -286,8 +287,8 @@ export const data_author_private_routes: IRoute[] = [
   { path: "/inbox", element: <Inbox /> },
   { path: "/products", element: <Product /> },
   { path: "/catalog-2", element: <Product /> },
-  { path: "/add-product", element: <AddProduct /> },
+  { path: "/add-product", element: <CatalogProductForm /> },
   { path: "/add-catalog-2", element: <AddProduct /> },
-  { path: "/update-product/:id", element: <UpdateProduct /> },
+  { path: "/update-product/:id", element: <CatalogProductForm /> },
   { path: "/update-catalog-2/:id", element: <UpdateProduct /> },
 ];

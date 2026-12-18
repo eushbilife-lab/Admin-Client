@@ -15,6 +15,34 @@ export const productApi = baseApi.injectEndpoints({
       invalidatesTags: [{ type: "Product", id: "LIST" }],
     }),
 
+    createCatalogFood: build.mutation<any, Record<string, unknown>>({
+      query: (data) => ({
+        url: "/products/catalog-food",
+        method: "POST",
+        data,
+      }),
+      transformResponse: (response: unknown) =>
+        unwrapData<{ product: any }>(response)?.product,
+      invalidatesTags: [{ type: "Product", id: "LIST" }],
+    }),
+
+    updateCatalogFood: build.mutation<
+      any,
+      { id: string; data: Record<string, unknown> }
+    >({
+      query: ({ id, data }) => ({
+        url: `/products/${id}/catalog-food`,
+        method: "PATCH",
+        data,
+      }),
+      transformResponse: (response: unknown) =>
+        unwrapData<{ updatedProduct: any }>(response)?.updatedProduct,
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: "Product", id },
+        { type: "Product", id: "LIST" },
+      ],
+    }),
+
     getAllProducts: build.query<
       { products: any[]; totalCount: number },
       Record<string, unknown>
@@ -143,6 +171,8 @@ export const productApi = baseApi.injectEndpoints({
 
 export const {
   useCreateProductMutation,
+  useCreateCatalogFoodMutation,
+  useUpdateCatalogFoodMutation,
   useGetAllProductsQuery,
   useLazyGetAllProductsQuery,
   useGetProductQuery,
