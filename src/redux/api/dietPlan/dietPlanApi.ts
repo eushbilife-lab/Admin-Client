@@ -154,6 +154,37 @@ export const dietPlanApi = baseApi.injectEndpoints({
       providesTags: [{ type: "DietPlan", id: "TEMPLATES" }],
     }),
 
+    getDietMeals: build.query<{ meals: any[]; count: number }, void>({
+      query: () => ({ url: "/diet-plans/meals", method: "GET" }),
+      transformResponse: (response: unknown) => {
+        const data = unwrapData<{ meals?: any[]; count?: number }>(response);
+        return { meals: data?.meals || [], count: data?.count ?? 0 };
+      },
+      providesTags: [{ type: "DietPlan", id: "MEALS" }],
+    }),
+
+    createDietMeal: build.mutation<any, Record<string, unknown>>({
+      query: (data) => ({ url: "/diet-plans/meals", method: "POST", data }),
+      transformResponse: (response: unknown) => unwrapData(response),
+      invalidatesTags: [{ type: "DietPlan", id: "MEALS" }],
+    }),
+
+    updateDietMeal: build.mutation<any, { id: string; data: Record<string, unknown> }>({
+      query: ({ id, data }) => ({
+        url: `/diet-plans/meals/${id}`,
+        method: "PATCH",
+        data,
+      }),
+      transformResponse: (response: unknown) => unwrapData(response),
+      invalidatesTags: [{ type: "DietPlan", id: "MEALS" }],
+    }),
+
+    removeDietMeal: build.mutation<any, string>({
+      query: (id) => ({ url: `/diet-plans/meals/${id}`, method: "DELETE" }),
+      transformResponse: (response: unknown) => unwrapData(response),
+      invalidatesTags: [{ type: "DietPlan", id: "MEALS" }],
+    }),
+
     getDietPlanTemplate: build.query<any, string>({
       query: (id) => ({ url: `/diet-plans/templates/${id}`, method: "GET" }),
       transformResponse: (response: unknown) => {

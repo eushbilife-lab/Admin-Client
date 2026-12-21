@@ -7,13 +7,15 @@ import ToasterService from "utils/toaster.util";
 import DietPlanGallery from "./DietPlanGallery";
 import DietPlanDocuments from "./DietPlanDocuments";
 import DietPlanTemplates from "./DietPlanTemplates";
+import DietPlanMeals from "./DietPlanMeals";
 import "./DietPlans.css";
 
-type TabKey = "overview" | "gallery" | "documents" | "templates";
+type TabKey = "overview" | "gallery" | "meals" | "documents" | "templates";
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "overview", label: "Overview" },
   { key: "gallery", label: "App gallery" },
+  { key: "meals", label: "Meal names" },
   { key: "documents", label: "Generated PDFs" },
   { key: "templates", label: "Day templates" },
 ];
@@ -57,7 +59,7 @@ export default function DietPlans() {
     <PageShell
       kicker="Content"
       title="Diet plans"
-      subtitle="Gallery images for the app, personalized day plans with PDFs, and loss / maintain / gain / PCOS templates."
+      subtitle="Gallery images, breakfast lunch dinner and snack names, personalized day plans with PDFs, and day templates."
       actions={
         <Button
           variant="outlined"
@@ -219,6 +221,7 @@ export default function DietPlans() {
       ) : null}
 
       {tab === "gallery" ? <DietPlanGallery /> : null}
+      {tab === "meals" ? <DietPlanMeals /> : null}
       {tab === "documents" ? <DietPlanDocuments /> : null}
       {tab === "templates" ? <DietPlanTemplates /> : null}
     </PageShell>
