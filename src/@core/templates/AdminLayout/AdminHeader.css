@@ -43,9 +43,9 @@
   width: auto;
   display: block;
   object-fit: contain;
-  background: #000;
-  border-radius: 8px;
-  padding: 2px;
+  background: #fff;
+  border-radius: 6px;
+  padding: 3px 6px;
 }
 
 .admin-header__brand-text {

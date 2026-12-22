@@ -38,13 +38,13 @@
 .login-brand__logo {
   position: relative;
   z-index: 1;
-  max-width: min(70%, 280px);
-  width: clamp(96px, 22vw, 220px);
+  max-width: min(86%, 420px);
+  width: clamp(200px, 42vw, 380px);
   height: auto;
   display: block;
-  background: #000;
+  background: #fff;
   border-radius: var(--border-radius-lg);
-  padding: 12px;
+  padding: 12px 16px;
   object-fit: contain;
 }
 
@@ -74,10 +74,13 @@
 
 .login-panel__mark {
   display: block;
-  height: clamp(1.5rem, 3vh, 2.5rem);
+  height: clamp(1.75rem, 3.4vh, 2.35rem);
   width: auto;
   margin: 0 auto;
   object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 6px;
 }
 
 .login-panel__title {
@@ -187,7 +190,7 @@
   }
 
   .login-brand__logo {
-    width: clamp(72px, 28vw, 140px);
+    width: clamp(168px, 58vw, 280px);
   }
 }
 

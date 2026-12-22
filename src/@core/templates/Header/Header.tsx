@@ -31,8 +31,8 @@ export default function Header() {
                     src={logo}
                     alt="logo"
                     loading="lazy"
-                    width={"40px"}
-                    height={"100%"}
+                    height={36}
+                    style={{ width: "auto" }}
                   />
                 </div>
               </Link>
