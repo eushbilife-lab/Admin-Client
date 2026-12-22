@@ -170,8 +170,8 @@ export const sidebarGroups: NavGroup[] = [
         icon: MdRestaurant,
         roles: ["admin"],
         keywords:
-          "diet plan image upload mobile gallery pdf keto pcos maintain gain templates breakfast lunch dinner snack meal names",
-        hint: "Gallery, meal names, generated PDFs, day templates",
+          "diet plan image upload mobile gallery pdf keto pcos maintain gain templates",
+        hint: "Gallery, generated PDFs, day templates",
       },
     ],
   },

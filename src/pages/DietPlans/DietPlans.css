@@ -42,35 +42,6 @@
   margin-top: 14px;
 }
 
-.diet-meal-interests {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 12px;
-}
-
-.diet-meal-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border-color, #e2e8e0);
-  background: #fff;
-}
-
-.diet-meal-row p {
-  margin: 4px 0 0;
-  color: #5c675e;
-}
-
-.diet-meal-row__actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
 .diet-plan-list {
   display: grid;
   gap: 12px;

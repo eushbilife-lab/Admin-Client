@@ -113,56 +113,6 @@ const dietPlanService = {
     }
   },
 
-  getMeals: async () => {
-    const d = getAppDispatch();
-    if (!d) return [null, new Error("Store not ready")];
-    try {
-      const result = await d(
-        dietPlanApi.endpoints.getDietMeals.initiate(undefined, {
-          forceRefetch: true,
-        })
-      ).unwrap();
-      return [{ data: { data: result } }, null];
-    } catch (error) {
-      return [null, error];
-    }
-  },
-
-  createMeal: async (data: Record<string, unknown>) => {
-    const d = getAppDispatch();
-    if (!d) return [null, new Error("Store not ready")];
-    try {
-      const result = await d(dietPlanApi.endpoints.createDietMeal.initiate(data)).unwrap();
-      return [{ data: { data: result } }, null];
-    } catch (error) {
-      return [null, error];
-    }
-  },
-
-  updateMeal: async (id: string, data: Record<string, unknown>) => {
-    const d = getAppDispatch();
-    if (!d) return [null, new Error("Store not ready")];
-    try {
-      const result = await d(
-        dietPlanApi.endpoints.updateDietMeal.initiate({ id, data })
-      ).unwrap();
-      return [{ data: { data: result } }, null];
-    } catch (error) {
-      return [null, error];
-    }
-  },
-
-  removeMeal: async (id: string) => {
-    const d = getAppDispatch();
-    if (!d) return [null, new Error("Store not ready")];
-    try {
-      const result = await d(dietPlanApi.endpoints.removeDietMeal.initiate(id)).unwrap();
-      return [{ data: { data: result } }, null];
-    } catch (error) {
-      return [null, error];
-    }
-  },
-
   getTemplates: async () => {
     const d = getAppDispatch();
     if (!d) return [null, new Error("Store not ready")];
