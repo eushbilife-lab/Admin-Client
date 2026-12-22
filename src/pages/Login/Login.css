@@ -42,7 +42,7 @@
   width: clamp(96px, 22vw, 220px);
   height: auto;
   display: block;
-  background: #fff;
+  background: #000;
   border-radius: var(--border-radius-lg);
   padding: 12px;
   object-fit: contain;
