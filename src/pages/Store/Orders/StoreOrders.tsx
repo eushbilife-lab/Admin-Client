@@ -52,7 +52,7 @@ import {
 } from "./orderUi";
 import "../Store.css";
 
-const TABLE_COLS = 26;
+const TABLE_COLS = 25;
 
 function dash(value: unknown) {
   const s = String(value ?? "").trim();
@@ -95,6 +95,10 @@ export default function StoreOrders() {
     if (payment !== "all") payload.paymentStatus = payment;
     if (query.trim()) payload.search = query.trim();
     storeOrderService.getAll(payload, dispatch);
+    const timer = window.setInterval(() => {
+      void storeOrderService.getAll(payload, dispatch, true);
+    }, 4000);
+    return () => window.clearInterval(timer);
   }, [dispatch, refresh, filters.page, pageSize, status, payment, query]);
 
   useEffect(() => {
@@ -292,9 +296,8 @@ export default function StoreOrders() {
                   <StyledTableCell>Product</StyledTableCell>
                   <StyledTableCell>Qty</StyledTableCell>
                   <StyledTableCell>Unit Price</StyledTableCell>
-                  <StyledTableCell>Discount</StyledTableCell>
                   <StyledTableCell>Subtotal</StyledTableCell>
-                  <StyledTableCell>Total Disc.</StyledTableCell>
+                  <StyledTableCell>Total discount</StyledTableCell>
                   <StyledTableCell>Shipping</StyledTableCell>
                   <StyledTableCell>Tax</StyledTableCell>
                   <StyledTableCell>Net Total</StyledTableCell>
@@ -317,7 +320,6 @@ export default function StoreOrders() {
                   const line = primaryLine(row.items);
                   const qty = lineQty(row.items);
                   const multi = (row.items || []).length > 1;
-                  const lineDiscount = Number(line?.discount) || 0;
                   const productLabel = line
                     ? multi
                       ? `${line.name} +${(row.items || []).length - 1}`
@@ -401,11 +403,6 @@ export default function StoreOrders() {
                               ? moneyRs(line.unitPrice)
                               : "—"}
                         </span>
-                      </StyledTableCell>
-                      <StyledTableCell>
-                        {multi || !lineDiscount
-                          ? "—"
-                          : moneyRs(lineDiscount)}
                       </StyledTableCell>
                       <StyledTableCell>
                         <span className="store-money">

@@ -10,11 +10,12 @@ function dispatchOr(d?: AppDispatch) {
 const storeOrderService = {
   getAll: async (
     data: any = { page: 1, page_size: 50 },
-    dispatch?: AppDispatch
+    dispatch?: AppDispatch,
+    quiet = false
   ) => {
     const d = dispatchOr(dispatch);
     if (!d) return [null, new Error("Store not ready")];
-    d(storeOrderActions.setLoading(true));
+    if (!quiet) d(storeOrderActions.setLoading(true));
     try {
       const { orders, count } = await d(
         storeOrderApi.endpoints.getAllStoreOrders.initiate(data, {
@@ -31,7 +32,7 @@ const storeOrderService = {
     } catch (error) {
       return [null, error];
     } finally {
-      d(storeOrderActions.setLoading(false));
+      if (!quiet) d(storeOrderActions.setLoading(false));
     }
   },
 
@@ -51,10 +52,10 @@ const storeOrderService = {
     }
   },
 
-  get: async (id: string, dispatch?: AppDispatch) => {
+  get: async (id: string, dispatch?: AppDispatch, quiet = false) => {
     const d = dispatchOr(dispatch);
     if (!d) return [null, new Error("Store not ready")];
-    d(storeOrderActions.setLoading(true));
+    if (!quiet) d(storeOrderActions.setLoading(true));
     try {
       const order = await d(
         storeOrderApi.endpoints.getStoreOrder.initiate(id, {
@@ -66,7 +67,7 @@ const storeOrderService = {
     } catch (error) {
       return [null, error];
     } finally {
-      d(storeOrderActions.setLoading(false));
+      if (!quiet) d(storeOrderActions.setLoading(false));
     }
   },
 

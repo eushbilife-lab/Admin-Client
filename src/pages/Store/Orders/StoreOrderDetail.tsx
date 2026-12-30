@@ -72,8 +72,13 @@ export default function StoreOrderDetail() {
       if (!alive) return;
       setPayment(payOk?.data?.data?.payment || null);
     })();
+    const timer = window.setInterval(() => {
+      if (!id) return;
+      void storeOrderService.get(id, dispatch, true);
+    }, 4000);
     return () => {
       alive = false;
+      window.clearInterval(timer);
       dispatch(storeOrderActions.setOrder(null));
       setPayment(null);
     };
@@ -501,7 +506,7 @@ export default function StoreOrderDetail() {
                 {Number(order.discount) > 0 ? (
                   <div>
                     <span>
-                      Discount
+                      Total discount
                       {order.promoCode ? ` (${order.promoCode})` : ""}
                     </span>
                     <span>−{money(order.discount, order.currency)}</span>
