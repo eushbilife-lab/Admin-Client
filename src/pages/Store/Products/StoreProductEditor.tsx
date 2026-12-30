@@ -52,10 +52,8 @@ type VariantRow = {
   key: string;
   label: string;
   bottles: number;
-  sku: string;
   price: number;
   compareAtPrice: number | "";
-  stock: number;
   imageUrl: string;
   isDefault: boolean;
   badgeText: string;
@@ -85,10 +83,8 @@ const emptyVariant = (index = 0, supplement = false): VariantRow => ({
   key: "",
   label: supplement ? "30 Days" : index === 0 ? "1 Bottle" : `${index + 1} Bottles`,
   bottles: index + 1,
-  sku: "",
   price: 0,
   compareAtPrice: "",
-  stock: 0,
   imageUrl: "",
   isDefault: index === 0,
   badgeText: supplement && index === 0 ? "Standard Price" : "",
@@ -198,7 +194,6 @@ export default function StoreProductEditor() {
   const [highlights, setHighlights] = useState<TrustChipRow[]>(DEFAULT_HIGHLIGHTS);
   const [certifications, setCertifications] =
     useState<TrustChipRow[]>(DEFAULT_CERTIFICATIONS);
-  const [sku, setSku] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [variants, setVariants] = useState<VariantRow[]>([
     emptyVariant(0, initialCategory.toLowerCase().includes("supplement")),
@@ -298,7 +293,6 @@ export default function StoreProductEditor() {
         ? parseTrustChips(product.certifications)
         : [emptyTrustChip()]
     );
-    setSku(product.sku || "");
     setIsFeatured(Boolean(product.isFeatured));
 
     if (Array.isArray(product.variants) && product.variants.length) {
@@ -307,11 +301,9 @@ export default function StoreProductEditor() {
           key: v.key || "",
           label: v.label || `Option ${i + 1}`,
           bottles: Number(v.bottles) || 1,
-          sku: v.sku || "",
           price: Number(v.price) || 0,
           compareAtPrice:
             v.compareAtPrice != null ? Number(v.compareAtPrice) : "",
-          stock: Number(v.stock) || 0,
           imageUrl: v.imageUrl || "",
           isDefault: Boolean(v.isDefault),
           badgeText: v.badgeText || "",
@@ -325,8 +317,6 @@ export default function StoreProductEditor() {
           price: Number(product.price) || 0,
           compareAtPrice:
             product.compareAtPrice != null ? Number(product.compareAtPrice) : "",
-          stock: Number(product.stock) || 0,
-          sku: product.sku || "",
           imageUrl: product.imageUrl || "",
           isDefault: true,
           badgeText: "",
@@ -427,7 +417,6 @@ export default function StoreProductEditor() {
         price: Number(v.price) || 0,
         compareAtPrice:
           v.compareAtPrice === "" ? null : Number(v.compareAtPrice) || null,
-        stock: Number(v.stock) || 0,
         bottles: Math.max(1, Number(v.bottles) || 1),
       }));
     if (!cleanVariants.length) {
@@ -479,7 +468,6 @@ export default function StoreProductEditor() {
           label: row.label.trim(),
           iconUrl: row.iconUrl.trim(),
         })),
-      sku: sku.trim() || cleanVariants[0]?.sku || "",
       isFeatured,
       variants: cleanVariants,
       ingredients: ingredients
@@ -860,7 +848,7 @@ export default function StoreProductEditor() {
           <div className="store-section__head">
             <div>
               <h2>Bottle packs & prices</h2>
-              <p>Like Gallzen / Keto Water — each pack has its own price, compare-at (strikethrough), and stock.</p>
+              <p>Like Gallzen / Keto Water — each pack has its own price and compare-at (strikethrough).</p>
             </div>
             <Button startIcon={<AddIcon />} onClick={() => setVariants((v) => [...v, emptyVariant(v.length)])}>
               Add pack
@@ -892,7 +880,6 @@ export default function StoreProductEditor() {
               <div className="store-editor__row">
                 <TextField label="Label" value={row.label} onChange={(e) => updateVariant(index, { label: e.target.value })} fullWidth placeholder="1 Bottle / 2 Bottles" />
                 <TextField label="Bottles" type="number" value={row.bottles} onChange={(e) => updateVariant(index, { bottles: Number(e.target.value) })} fullWidth />
-                <TextField label="SKU" value={row.sku} onChange={(e) => updateVariant(index, { sku: e.target.value })} fullWidth />
               </div>
               <div className="store-editor__row">
                 <TextField label="Sale price (Rs)" type="number" value={row.price} onChange={(e) => updateVariant(index, { price: Number(e.target.value) })} fullWidth />
@@ -908,7 +895,6 @@ export default function StoreProductEditor() {
                   fullWidth
                   helperText="Strikethrough price (e.g. 4000 → 2990)"
                 />
-                <TextField label="Stock" type="number" value={row.stock} onChange={(e) => updateVariant(index, { stock: Number(e.target.value) })} fullWidth />
               </div>
               <StoreImageField
                 label="Pack image"
@@ -1087,13 +1073,6 @@ export default function StoreProductEditor() {
                           }
                           fullWidth
                         />
-                        <TextField
-                          label="Stock"
-                          type="number"
-                          value={row.stock}
-                          onChange={(e) => updateVariant(index, { stock: Number(e.target.value) })}
-                          fullWidth
-                        />
                       </div>
                     </div>
                   );
@@ -1267,13 +1246,6 @@ export default function StoreProductEditor() {
               />
             </div>
           ))}
-          <TextField
-            label="Base SKU (fallback)"
-            value={sku}
-            onChange={(e) => setSku(e.target.value)}
-            fullWidth
-            sx={{ mt: 2 }}
-          />
         </section>
 
         <section className="store-section">

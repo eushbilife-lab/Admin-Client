@@ -223,7 +223,7 @@ export const sidebarGroups: NavGroup[] = [
   {
     id: "store",
     label: "Store",
-    blurb: "Mobile shop — sections, SKUs, orders",
+    blurb: "Mobile shop — sections, products, orders",
     items: [
       {
         label: "Sections",
@@ -262,7 +262,7 @@ export const sidebarGroups: NavGroup[] = [
         path: "/store/products",
         icon: MdStorefront,
         roles: ["admin"],
-        keywords: "keto pcos gallzen sell sku",
+        keywords: "keto pcos gallzen sell",
         hint: "Sellable store products",
       },
       {
