@@ -8,7 +8,7 @@ import { userActions } from "redux/slices/user";
 import PageShell from "@core/templates/PageShell";
 import StatusChip from "@core/templates/PageShell/StatusChip";
 import ToasterService from "utils/toaster.util";
-import SuperAdminBlock from "@core/api-components/SuperAdminBlock";
+import Can from "@core/api-components/Can";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import { MODAL, modalActions } from "redux/slices/modal";
 import { useGetUserAssessmentDossierQuery } from "redux/api/assessment/assessmentResultApi";
@@ -129,12 +129,14 @@ export default function MemberDetail() {
           <Button variant="outlined" onClick={() => navigate("/users")}>
             All users
           </Button>
+          <Can module="users" action="edit">
           <Button
             variant="contained"
             onClick={() => navigate(`/update-users/${id}`)}
           >
             Edit
           </Button>
+          </Can>
         </div>
       }
     >
@@ -310,13 +312,14 @@ export default function MemberDetail() {
           <section className="member-panel member-privacy">
             <h2>Privacy & account actions</h2>
             <p>
-              Export downloads a local GDPR pack. Suspend and delete are
-              restricted to super admin.
+              Export downloads a local GDPR pack. Suspend needs edit access.
+              Delete needs delete access on users.
             </p>
             <div className="member-privacy__actions">
               <Button variant="outlined" disabled={busy} onClick={exportData}>
                 Export data
               </Button>
+              <Can module="users" action="edit">
               <Button
                 variant="outlined"
                 disabled={busy}
@@ -324,7 +327,8 @@ export default function MemberDetail() {
               >
                 Edit account
               </Button>
-              <SuperAdminBlock>
+              </Can>
+              <Can module="users" action="edit">
                 <Button
                   color="warning"
                   variant="outlined"
@@ -333,7 +337,7 @@ export default function MemberDetail() {
                 >
                   Suspend
                 </Button>
-              </SuperAdminBlock>
+              </Can>
               <ConfirmDeleteButton
                 variant="text"
                 title="Delete user"

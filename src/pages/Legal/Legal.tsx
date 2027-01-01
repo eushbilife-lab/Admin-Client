@@ -4,6 +4,7 @@ import PageShell from "@core/templates/PageShell";
 import StatusChip from "@core/templates/PageShell/StatusChip";
 import legalService from "services/legal.service";
 import ToasterService from "utils/toaster.util";
+import Can from "@core/api-components/Can";
 import "./Legal.css";
 
 const FALLBACK_KEYS = ["privacy", "terms", "shipping", "refund", "help"] as const;
@@ -180,6 +181,7 @@ export default function Legal() {
               minRows={12}
             />
             <div className="legal-editor__actions">
+              <Can module="legal" action="edit">
               <Button
                 variant="contained"
                 disabled={saving}
@@ -187,6 +189,7 @@ export default function Legal() {
               >
                 {saving ? "Saving…" : "Save page"}
               </Button>
+              </Can>
               <Button variant="text" disabled={saving} onClick={() => void load()}>
                 Reload
               </Button>

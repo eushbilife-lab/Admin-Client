@@ -5,6 +5,8 @@ import StoreImageField from "pages/Store/StoreImageField";
 import dietPlanService from "services/dietPlan.service";
 import ToasterService from "utils/toaster.util";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
+import { usePermissions } from "hooks/usePermissions";
 
 type PlanRow = {
   _id?: string;
@@ -25,6 +27,8 @@ const emptyForm = {
 };
 
 export default function DietPlanGallery() {
+  const { section } = usePermissions();
+  const access = section("diet_plans");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [items, setItems] = useState<PlanRow[]>([]);
@@ -143,6 +147,7 @@ export default function DietPlanGallery() {
         flyer-style images members browse in the app.
       </p>
 
+      {access.create || (access.edit && editingId) ? (
       <section className="diet-plan-form store-order-card">
         <header className="store-order-card__head">
           <h3>{editingId ? "Edit gallery card" : "Add gallery card"}</h3>
@@ -212,6 +217,7 @@ export default function DietPlanGallery() {
           </Button>
         </div>
       </section>
+      ) : null}
 
       <div className="diet-toolbar">
         <TextField
@@ -262,6 +268,7 @@ export default function DietPlanGallery() {
                     <small>Sort {row.sortOrder ?? 0}</small>
                   </div>
                   <div className="diet-plan-row__actions">
+                    <Can module="diet_plans" action="edit">
                     <Button size="small" onClick={() => startEdit(row)}>
                       Edit
                     </Button>
@@ -281,6 +288,7 @@ export default function DietPlanGallery() {
                         Publish
                       </Button>
                     )}
+                    </Can>
                     <ConfirmDeleteButton
                       title="Delete diet plan"
                       message={`Delete “${row.title}”?`}

@@ -10,7 +10,7 @@ import {
 } from ".";
 import { CircularProgress } from "@mui/material";
 import { change, reduxForm } from "redux-form";
-import BlockComponent from "@core/api-components/BlockComponent";
+import Can from "@core/api-components/Can";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -30,7 +30,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
   const userRole = useAppSelector((state) => state.auth?.user?.role);
   const [isDraft, setIsDraft] = useState(false);
   const [searchParams] = useSearchParams();
-  const showStatus = userRole !== "data_entry";
+  const showStatus = userRole !== "data_entry" && userRole !== "data-entry";
 
   useUnsavedChanges(Boolean(dirty && !pristine && !submitting));
 
@@ -121,7 +121,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
               >
                 {label("Save food")}
               </Button>
-              <BlockComponent allowedRoles={["admin"]}>
+              <Can module="catalog" action="create">
                 <Button
                   variant="outlined"
                   type="submit"
@@ -130,9 +130,9 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
                 >
                   {label("Submit for review")}
                 </Button>
-              </BlockComponent>
+              </Can>
               <span className="add-food__actions-spacer" />
-              <BlockComponent allowedRoles={["admin"]}>
+              <Can module="catalog" action="create">
                 <Button
                   variant="text"
                   type="submit"
@@ -144,10 +144,10 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
                 >
                   {label("Save draft")}
                 </Button>
-              </BlockComponent>
+              </Can>
             </>
           ) : (
-            <BlockComponent allowedRoles={["admin", "data_author"]}>
+            <Can anyOf={["catalog.edit", "queue.edit"]}>
               <Button variant="contained" type="submit" disabled={submitting}>
                 {label("Save changes")}
               </Button>
@@ -164,7 +164,7 @@ function AddProductForm({ handleSubmit, submitting, dirty, pristine }: any) {
                   {label("Save draft")}
                 </Button>
               ) : null}
-            </BlockComponent>
+            </Can>
           )}
         </div>
       </form>

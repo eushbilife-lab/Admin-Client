@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "redux/hooks";
 import { MODAL, modalActions } from "redux/slices/modal";
 import TableWrapper from "@core/templates/TableWrapper";
 import Button from "@core/basic-components/Button";
+import Can from "@core/api-components/Can";
 import { useEffect, useMemo, useState } from "react";
 import {
   Pagination,
@@ -97,6 +98,7 @@ export default function MajorFoodIntolerance() {
         activeChip={(listQuery.status as StatusFilter) || "all"}
         onChipChange={(id) => listQuery.setStatus(id)}
         actions={
+          <Can module="safety" action="create">
           <Button
             variant="contained"
             onClick={() =>
@@ -111,6 +113,7 @@ export default function MajorFoodIntolerance() {
           >
             {t("Add Category")}
           </Button>
+          </Can>
         }
       />
       <TableWrapper
@@ -159,6 +162,7 @@ export default function MajorFoodIntolerance() {
                       />
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="safety" action="edit">
                       <Button
                         variant="text"
                         size="small"
@@ -174,6 +178,7 @@ export default function MajorFoodIntolerance() {
                       >
                         {t("Edit")}
                       </Button>
+                      </Can>
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

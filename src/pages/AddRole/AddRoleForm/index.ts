@@ -5,7 +5,7 @@ import { required } from "utils/validate.util";
 import RoleService from "utils/roles.util";
 export { default } from "./AddRoleForm";
 
-export const fields=(t:Function): ReduxFormField[] => [
+export const fields=(t:Function, roleOptions = RoleService.getRolesOptions()): ReduxFormField[] => [
   {
     name: "fullName",
     label: "Name",
@@ -43,6 +43,6 @@ export const fields=(t:Function): ReduxFormField[] => [
     component: SelectRedux,
     validate: [required],
     cellProps: { md: 4 },
-    SelectProps: { options: RoleService.getRolesOptions() },
+    SelectProps: { options: roleOptions },
   },
 ];

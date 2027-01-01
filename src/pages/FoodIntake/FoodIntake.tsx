@@ -28,6 +28,7 @@ import CatalogToolbar, {
 import Tooltip from "@core/basic-components/Tooltip";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import useListQueryParams from "hooks/useListQueryParams";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import {
   useGetAllFoodIntakeQuery,
@@ -103,9 +104,11 @@ export default function FoodIntake() {
       title="Food"
       subtitle="Search and filter the list. Add food opens a separate page."
       actions={
+        <Can module="food_intake" action="create">
         <Button variant="contained" onClick={() => navigate("/food-intake/new")}>
           Add food
         </Button>
+        </Can>
       }
     >
       <CatalogToolbar
@@ -188,11 +191,13 @@ export default function FoodIntake() {
                       <FactList rows={row.minerals} />
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="food_intake" action="edit">
                       <Tooltip title="Edit">
                         <IconButton onClick={() => navigate(`/food-intake/${row._id}`)}>
                           <EditNoteIcon />
                         </IconButton>
                       </Tooltip>
+                      </Can>
                       <ConfirmDeleteButton
                         title="Remove food"
                         message={`Remove “${row.name}” from ${mealLabel(row.mealType)}?`}

@@ -4,6 +4,7 @@ import NotificationService from "services/notification.service";
 import http from "services/http.service";
 import Promisable from "services/promisable.service";
 import ToasterService from "utils/toaster.util";
+import Can from "@core/api-components/Can";
 import "./Notifications.css";
 
 type Channel = "inbox" | "push" | "both";
@@ -770,6 +771,7 @@ export default function Notifications() {
               </label>
             </section>
 
+            <Can anyOf={["notifications.create", "notifications.edit"]}>
             <button
               type="submit"
               className="notif-admin__send"
@@ -779,6 +781,7 @@ export default function Notifications() {
                 ? "Sending…"
                 : `Send ${channelLabel(channel).toLowerCase()} to ${audienceCount ?? 0}`}
             </button>
+            </Can>
           </form>
 
           <aside className="notif-admin__preview" aria-label="Preview">

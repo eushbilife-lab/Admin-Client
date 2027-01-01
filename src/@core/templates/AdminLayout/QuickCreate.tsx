@@ -3,14 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { MdAdd } from "react-icons/md";
 import { useAppSelector } from "redux/hooks";
 import { QUICK_CREATE } from "constants/adminCommands";
+import { canAccessPath } from "routes/permissions";
 import "./QuickCreate.css";
 
 export default function QuickCreate() {
   const navigate = useNavigate();
-  const role = useAppSelector((state) => state.auth.user?.role);
+  const user = useAppSelector((state) => state.auth.user);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const items = QUICK_CREATE.filter((item) => !item.roles || item.roles.includes(role || ""));
+  const items = QUICK_CREATE.filter((item) => canAccessPath(item.href.split("?")[0], user));
 
   useEffect(() => {
     if (!open) return;

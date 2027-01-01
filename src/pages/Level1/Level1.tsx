@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { englishName } from "utils/localizedData.util";
+import Can from "@core/api-components/Can";
 
 export default function Level1() {
   const dispatch = useAppDispatch();
@@ -42,9 +43,11 @@ export default function Level1() {
       title="Level 1"
       subtitle="Top-level food groups used to organize the catalog."
       actions={
+        <Can module="taxonomy" action="create">
         <Button variant="contained" onClick={() => navigate("/add-level1")}>
           Add Level 1
         </Button>
+        </Can>
       }
     >
       <Level1Filters
@@ -82,6 +85,7 @@ export default function Level1() {
                       />
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="taxonomy" action="edit">
                       <Button
                         variant="text"
                         size="small"
@@ -89,6 +93,7 @@ export default function Level1() {
                       >
                         Edit
                       </Button>
+                      </Can>
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Dx9TgJjK.js";import{n as t}from"./usePermissions-DG7kO_MO.js";var n=e();function r({permission:e,anyOf:r,module:i,action:a,children:o}){let{can:s,canAny:c,section:l}=t();return(e?s(e):r?c(r):i&&a&&l(i)[a])?(0,n.jsx)(n.Fragment,{children:o}):null}export{r as t};

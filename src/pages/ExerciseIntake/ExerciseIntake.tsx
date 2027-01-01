@@ -26,6 +26,7 @@ import CatalogToolbar, { CatalogMetaPill } from "@core/templates/CatalogToolbar"
 import Tooltip from "@core/basic-components/Tooltip";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import useListQueryParams from "hooks/useListQueryParams";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import {
   useGetAllExerciseIntakeQuery,
@@ -123,9 +124,11 @@ export default function ExerciseIntake() {
       title="Exercise"
       subtitle="Search the list, or filter by who it is for, the equipment, and where it is done. Add exercise opens a separate page."
       actions={
+        <Can module="exercise_intake" action="create">
         <Button variant="contained" onClick={() => navigate("/exercise-intake/new")}>
           Add exercise
         </Button>
+        </Can>
       }
     >
       <CatalogToolbar
@@ -189,11 +192,13 @@ export default function ExerciseIntake() {
                       {row.forAllLevels ? "Every level" : row.activityLevelName || "—"}
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="exercise_intake" action="edit">
                       <Tooltip title="Edit">
                         <IconButton onClick={() => navigate(`/exercise-intake/${row._id}`)}>
                           <EditNoteIcon />
                         </IconButton>
                       </Tooltip>
+                      </Can>
                       <ConfirmDeleteButton
                         title="Remove exercise"
                         message={`Remove “${row.name}”?`}

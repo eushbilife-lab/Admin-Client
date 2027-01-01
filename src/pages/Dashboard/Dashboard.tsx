@@ -9,6 +9,7 @@ import {
 } from "services/dashboard.service";
 import ProductMetricsService, { type ProductKpis } from "services/productMetrics.service";
 import { displayNameOf } from "constants/brand";
+import { usePermissions } from "hooks/usePermissions";
 import KpiCards from "./KpiCards";
 import DashListCard from "./DashListCard";
 import WorkBoard from "./WorkBoard";
@@ -26,6 +27,7 @@ function timeAgo(value?: string) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { can, canPath } = usePermissions();
   const user = useAppSelector((state) => state.auth.user);
   const [data, setData] = useState<DashboardOverview>(emptyDashboard);
   const [product, setProduct] = useState<ProductKpis | null>(null);
@@ -94,13 +96,17 @@ export default function Dashboard() {
               : "Catalog looks clear. Add a food or check the queue when you are ready."}
           </p>
           <div className="dash-banner__cta">
+            {can("catalog.create") ? (
             <button type="button" className="desk-btn is-primary" onClick={() => navigate("/add-product")}>
               <MdAdd size={18} />
               Add food
             </button>
+            ) : null}
+            {canPath("/queue") ? (
             <button type="button" className="desk-btn" onClick={() => navigate("/queue")}>
               Review queue
             </button>
+            ) : null}
             <button type="button" className="desk-btn is-ghost" onClick={load} aria-label="Refresh">
               <MdRefresh size={18} className={loading ? "is-spinning" : ""} />
               {updatedAt ? timeAgo(updatedAt.toISOString()) : "Refresh"}

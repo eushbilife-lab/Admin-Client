@@ -11,6 +11,7 @@ import {
 } from "redux/api";
 import { storeBannerActions } from "redux/slices/storeBanner";
 import RowActions from "@core/api-components/RowActions";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import "../Store.css";
 
@@ -47,12 +48,14 @@ export default function StoreBanners() {
       title="Store banners"
       subtitle="Promo slides for the Store home or the Recipes screen. Set the type on each banner."
       actions={
+        <Can module="store" action="create">
         <Button
           variant="contained"
           onClick={() => navigate("/store/banners/new")}
         >
           New banner
         </Button>
+        </Can>
       }
     >
       {loading && items.length === 0 ? (
@@ -63,12 +66,14 @@ export default function StoreBanners() {
       ) : items.length === 0 ? (
         <div className="store-empty">
           <h2>No banners yet</h2>
+          <Can module="store" action="create">
           <Button
             variant="contained"
             onClick={() => navigate("/store/banners/new")}
           >
             New banner
           </Button>
+          </Can>
         </div>
       ) : (
         <div

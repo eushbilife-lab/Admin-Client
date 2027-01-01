@@ -15,6 +15,7 @@ import StatusChip from "@core/templates/PageShell/StatusChip";
 import storePromoService from "services/storePromo.service";
 import ToasterService from "utils/toaster.util";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import "../Store.css";
 
 type PromoRow = {
@@ -373,9 +374,11 @@ export default function StorePromos() {
             label="First order only"
           />
           <div className="store-promo-actions">
+            <Can module="store" action={editingId ? "edit" : "create"}>
             <Button variant="contained" disabled={saving} onClick={save}>
               {saving ? "Saving…" : editingId ? "Update promo" : "Add promo"}
             </Button>
+            </Can>
             {editingId ? (
               <Button
                 variant="text"
@@ -431,9 +434,11 @@ export default function StorePromos() {
                 label={row.status || "draft"}
               />
               <div className="store-order-detail__btns">
+                <Can module="store" action="edit">
                 <Button size="small" variant="outlined" onClick={() => edit(row)}>
                   Edit
                 </Button>
+                </Can>
                 <Tooltip title="Send push / inbox about this promo">
                   <Button
                     size="small"

@@ -20,7 +20,7 @@ type CommandPaletteProps = {
 
 export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
-  const role = useAppSelector((state) => state.auth.user?.role);
+  const user = useAppSelector((state) => state.auth.user);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -29,7 +29,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const debounced = useDebouncedValue(query, 240);
 
   const commands = useMemo(() => {
-    const found = filterCommands(query, role);
+    const found = filterCommands(query, user);
     const term = query.trim();
     if (term.length < 2) return found;
     return [
@@ -45,7 +45,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       ...found,
     ];
-  }, [query, role]);
+  }, [query, user]);
 
   const groupedCommands = useMemo(() => {
     return commands.reduce<Record<string, AdminCommand[]>>((acc, item) => {

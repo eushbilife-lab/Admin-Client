@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "redux/hooks";
 import { MODAL, modalActions } from "redux/slices/modal";
 import TableWrapper from "@core/templates/TableWrapper";
 import Button from "@core/basic-components/Button";
+import Can from "@core/api-components/Can";
 import { useEffect, useMemo, useState } from "react";
 import {
   Box,
@@ -98,6 +99,7 @@ export default function MajorAllergy() {
         activeChip={(listQuery.status as StatusFilter) || "all"}
         onChipChange={(id) => listQuery.setStatus(id)}
         actions={
+          <Can module="safety" action="create">
           <Button
             variant="contained"
             onClick={() =>
@@ -112,6 +114,7 @@ export default function MajorAllergy() {
           >
             {t("Add allergy")}
           </Button>
+          </Can>
         }
       />
       <TableWrapper
@@ -185,6 +188,7 @@ export default function MajorAllergy() {
                       />
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="safety" action="edit">
                       <Button
                         variant="text"
                         size="small"
@@ -200,6 +204,7 @@ export default function MajorAllergy() {
                       >
                         {t("Edit")}
                       </Button>
+                      </Can>
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

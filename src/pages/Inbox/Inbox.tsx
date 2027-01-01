@@ -10,6 +10,7 @@ import {
   useRemoveInboxItemMutation,
   type InboxItem,
 } from "redux/api/inbox/inboxApi";
+import { canAccessPath } from "routes/permissions";
 import "./Inbox.css";
 
 const TYPES = [
@@ -39,16 +40,14 @@ function when(value: string | null) {
   });
 }
 
-function canOpen(role: string | undefined, link: string) {
+function canOpen(user: any, link: string) {
   if (!link) return false;
-  if (role === "admin") return true;
-  return ["/inbox", "/dashboard", "/products", "/add-product"].includes(link)
-    || link.startsWith("/update-product");
+  return canAccessPath(link, user);
 }
 
 export default function Inbox() {
   const navigate = useNavigate();
-  const role = useAppSelector((state) => state.auth.user?.role);
+  const user = useAppSelector((state) => state.auth.user);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"all" | "unread" | "read">("all");
   const [type, setType] = useState("");
@@ -70,7 +69,7 @@ export default function Inbox() {
 
   const open = (item: InboxItem) => {
     if (!item.isRead) void markRead(item.id);
-    if (canOpen(role, item.link)) navigate(item.link);
+    if (canOpen(user, item.link)) navigate(item.link);
   };
 
   return (

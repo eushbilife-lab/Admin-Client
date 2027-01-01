@@ -3,6 +3,7 @@ import { Button, IconButton, MenuItem, Skeleton, TextField } from "@mui/material
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import PageShell from "@core/templates/PageShell";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import {
   useCreateAssessmentCatalogMutation,
@@ -133,9 +134,11 @@ export default function AssessmentCatalog() {
               Cancel edit
             </Button>
           ) : null}
+          <Can module="store" action={editingId ? "edit" : "create"}>
           <Button variant="contained" disabled={saving} onClick={() => void save()}>
             {saving ? "Saving…" : editingId ? "Update item" : "Add item"}
           </Button>
+          </Can>
         </div>
       }
     >
@@ -244,6 +247,7 @@ export default function AssessmentCatalog() {
                 <div className="store-section-list__actions">
                   <span>{row.status}</span>
                   <span>order {row.sortOrder ?? 0}</span>
+                  <Can module="store" action="edit">
                   <IconButton
                     size="small"
                     aria-label="Edit catalog item"
@@ -251,6 +255,7 @@ export default function AssessmentCatalog() {
                   >
                     <EditOutlinedIcon fontSize="small" />
                   </IconButton>
+                  </Can>
                   <ConfirmDeleteButton
                     title="Delete catalog item"
                     message={`Delete “${row.name}”?`}

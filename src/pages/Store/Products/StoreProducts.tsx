@@ -12,6 +12,7 @@ import {
 } from "redux/api";
 import { storeProductActions } from "redux/slices/storeProduct";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import "../Store.css";
 
@@ -104,9 +105,11 @@ function ProductCard({
           <small>{product.variants.length} pack options</small>
         ) : null}
         <div className="store-card__actions" onClick={(e) => e.stopPropagation()}>
+          <Can module="store" action="edit">
           <Button size="small" onClick={onOpen}>
             Edit
           </Button>
+          </Can>
           <ConfirmDeleteButton
             title="Delete store product"
             message={`Delete “${product.name}”?`}
@@ -213,12 +216,14 @@ export default function StoreProducts() {
           <Button onClick={() => navigate("/store/sections")}>
             Manage sections
           </Button>
+          <Can module="store" action="create">
           <Button
             variant="contained"
             onClick={() => navigate("/store/products/new")}
           >
             New product
           </Button>
+          </Can>
         </>
       }
     >
@@ -269,12 +274,14 @@ export default function StoreProducts() {
         <div className="store-empty">
           <h2>No store products yet</h2>
           <p>Add a product and choose a shop section.</p>
+          <Can module="store" action="create">
           <Button
             variant="contained"
             onClick={() => navigate("/store/products/new")}
           >
             New product
           </Button>
+          </Can>
         </div>
       ) : (
         sectioned.map((section) => (
@@ -287,6 +294,7 @@ export default function StoreProducts() {
               <div className="store-section-block__meta">
                 <span>{section.products.length} shown</span>
                 {section.id ? <code>{section.id}</code> : null}
+                <Can module="store" action="create">
                 <Button
                   size="small"
                   onClick={() =>
@@ -295,6 +303,7 @@ export default function StoreProducts() {
                 >
                   Add to {section.label}
                 </Button>
+                </Can>
               </div>
             </div>
             {section.products.length === 0 ? (

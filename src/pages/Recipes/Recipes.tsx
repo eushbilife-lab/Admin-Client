@@ -11,6 +11,7 @@ import {
 } from "redux/api";
 import { recipeActions } from "redux/slices/recipe";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import { difficultyLabel, displayCookTime, methodLabel } from "./recipeOptions";
 import "./Recipes.css";
@@ -79,9 +80,11 @@ export default function Recipes() {
       title="Recipes"
       subtitle="Cover, gallery, diet, difficulty, cooking method, time, calories, and ingredients. Members see recipes for their profile diet."
       actions={
+        <Can module="recipes" action="create">
         <Button variant="contained" onClick={() => navigate("/recipes/new")}>
           New recipe
         </Button>
+        </Can>
       }
     >
       <div className="recipes-toolbar">
@@ -142,9 +145,11 @@ export default function Recipes() {
               : "Add a recipe and tag the diets it suits (vegan, keto, Mediterranean…)."}
           </p>
           {filtering ? null : (
+            <Can module="recipes" action="create">
             <Button variant="contained" onClick={() => navigate("/recipes/new")}>
               New recipe
             </Button>
+            </Can>
           )}
         </div>
       ) : (
@@ -215,6 +220,7 @@ export default function Recipes() {
                 ))}
               </div>
               <div className="recipe-card__actions">
+                <Can module="recipes" action="edit">
                 <button
                   type="button"
                   className="recipe-card__open"
@@ -222,6 +228,7 @@ export default function Recipes() {
                 >
                   Edit
                 </button>
+                </Can>
                 <ConfirmDeleteButton
                   title="Delete recipe"
                   message={`Delete “${recipe.name}”? This cannot be undone.`}

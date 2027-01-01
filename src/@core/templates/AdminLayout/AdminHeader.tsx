@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   MdAdd,
   MdDarkMode,
@@ -24,6 +24,7 @@ import { useInboxStream } from "hooks/useInboxStream";
 import { BRAND, displayNameOf } from "constants/brand";
 import { QUICK_CREATE } from "constants/adminCommands";
 import { getSidebarGroups } from "./sidebarNav";
+import { canAccessPath } from "routes/permissions";
 import { readRecentPages, type AdminDensity, type AdminTheme } from "utils/adminPrefs.util";
 import "./AdminHeader.css";
 
@@ -39,14 +40,28 @@ type AdminHeaderProps = {
 
 type MenuKey = "search" | "add" | "user" | "notes" | null;
 
-function canOpenNote(role: string | undefined, link: string) {
+function canOpenNote(user: any, link: string) {
   if (!link) return false;
-  if (role === "admin") return true;
-  return ["/inbox", "/dashboard", "/products", "/add-product"].includes(link)
-    || link.startsWith("/update-product");
+  return canAccessPath(link, user);
 }
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
+const HEADER_JUMPS = [
+  { label: "Overview", path: "/dashboard" },
+  { label: "Review queue", path: "/queue" },
+  { label: "Orders", path: "/store/orders", roles: ["admin"] },
+];
+
+function pageLabel(pathname: string, user?: Record<string, any> | null) {
+  const items = getSidebarGroups(user || undefined).flatMap((group) => group.items);
+  const exact = items.find((item) => item.path === pathname);
+  if (exact) return exact.label;
+  const soft = items.find((item) => item.path !== "/" && pathname.startsWith(item.path));
+  if (soft) return soft.label;
+  const segment = pathname.split("/").filter(Boolean).pop() || "Page";
+  return segment.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 export default function AdminHeader({
   onMenuClick,
@@ -58,6 +73,7 @@ export default function AdminHeader({
   onDensityChange,
 }: AdminHeaderProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAppSelector((state) => state.auth.user);
   const rootRef = useRef<HTMLElement>(null);
   const inbox = useGetInboxQuery(
@@ -81,10 +97,27 @@ export default function AdminHeader({
       : config.API_URL + user.profileImage
     : "";
   const shortcut = useMemo(() => (isMac ? "⌘K" : "Ctrl K"), []);
+  const currentPage = pageLabel(location.pathname, user);
+  const today = useMemo(
+    () =>
+      new Date().toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+      }),
+    [],
+  );
+  const jumps = useMemo(
+    () =>
+      HEADER_JUMPS.filter(
+        (item) => canAccessPath(item.path, user),
+      ),
+    [user],
+  );
 
   const navItems = useMemo(() => {
-    return getSidebarGroups(user?.role).flatMap((group) => group.items);
-  }, [user?.role]);
+    return getSidebarGroups(user).flatMap((group) => group.items);
+  }, [user]);
 
   const searchHits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -95,13 +128,13 @@ export default function AdminHeader({
   }, [navItems, query]);
 
   const quickAddItems = useMemo(
-    () => QUICK_CREATE.filter((item) => !item.roles || item.roles.includes(user?.role || "")),
-    [user?.role],
+    () => QUICK_CREATE.filter((item) => canAccessPath(item.href.split("?")[0], user)),
+    [user],
   );
 
   const openNote = (item: InboxItem) => {
     if (!item.isRead) void markRead(item.id);
-    if (canOpenNote(user?.role, item.link)) go(item.link);
+    if (canOpenNote(user, item.link)) go(item.link);
     else setOpenMenu(null);
   };
 
@@ -148,9 +181,34 @@ export default function AdminHeader({
       </button>
 
       <Link to="/dashboard" className="admin-header__brand">
-        <img src={BRAND.logo} alt={BRAND.name} className="admin-header__logo" />
-        <span className="admin-header__brand-text">Admin Panel</span>
+        <img src={BRAND.logoOnDark} alt={BRAND.name} className="admin-header__logo" />
+        <span className="admin-header__brand-copy">
+          <strong>{BRAND.name}</strong>
+          <em>{BRAND.console}</em>
+        </span>
       </Link>
+
+      <div className="admin-header__meta">
+        <span className="admin-header__page">{currentPage}</span>
+        <time className="admin-header__date">{today}</time>
+      </div>
+
+      <nav className="admin-header__jumps" aria-label="Quick desks">
+        {jumps.map((item) => {
+          const active =
+            location.pathname === item.path ||
+            location.pathname.startsWith(`${item.path}/`);
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`admin-header__jump${active ? " is-active" : ""}`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
 
       <div className="admin-header__search-wrap">
         <label className="admin-header__search">

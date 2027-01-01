@@ -29,6 +29,7 @@ import {
   MdSettings,
 } from "react-icons/md";
 import type { IconType } from "react-icons";
+import { canAccessPath } from "routes/permissions";
 
 export type CommandKind = "page" | "create" | "food";
 
@@ -491,10 +492,14 @@ export const ADMIN_COMMANDS: AdminCommand[] = [
 
 export const QUICK_CREATE = ADMIN_COMMANDS.filter((item) => item.kind === "create");
 
-export function filterCommands(query: string, role?: string) {
+export function filterCommands(query: string, userOrRole?: string | Record<string, any>) {
+  const user =
+    typeof userOrRole === "string" || userOrRole == null
+      ? { role: userOrRole }
+      : userOrRole;
   const q = query.trim().toLowerCase();
   return ADMIN_COMMANDS.filter((item) => {
-    if (item.roles && !item.roles.includes(role || "")) return false;
+    if (!canAccessPath(item.href.split("?")[0], user)) return false;
     if (!q) return true;
     return `${item.label} ${item.hint} ${item.keywords}`.toLowerCase().includes(q);
   });

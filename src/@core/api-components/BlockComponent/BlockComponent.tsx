@@ -14,7 +14,14 @@ export function roleIsAllowed(
 ): boolean {
   if (!allowedRoles?.length) return false;
   if (allowedRoles.includes(userRole)) return true;
-  if (allowedRoles.includes("super_admin") && userRole === "admin") return true;
+  if (
+    (userRole === "admin" || userRole === "super-admin" || userRole === "super_admin") &&
+    (allowedRoles.includes("admin") || allowedRoles.includes("super_admin"))
+  ) {
+    return true;
+  }
+  if (userRole === "data-entry" && allowedRoles.includes("data_entry")) return true;
+  if (userRole === "data-author" && allowedRoles.includes("data_author")) return true;
   return false;
 }
 

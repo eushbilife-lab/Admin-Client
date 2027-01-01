@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { englishName } from "utils/localizedData.util";
+import Can from "@core/api-components/Can";
 
 export default function Level4() {
   const dispatch = useAppDispatch();
@@ -42,9 +43,11 @@ export default function Level4() {
       title="Level 4"
       subtitle="Leaf categories and HNSS scoring groups for labeled foods."
       actions={
+        <Can module="taxonomy" action="create">
         <Button variant="contained" onClick={() => navigate("/add-level4")}>
           Add Level 4
         </Button>
+        </Can>
       }
     >
       <Level4Filters
@@ -86,6 +89,7 @@ export default function Level4() {
                     <StyledTableCell>{englishName(item?.HNSSProductCategoryID)}</StyledTableCell>
                     <StyledTableCell>{englishName(item?.subCategoryID)}</StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="taxonomy" action="edit">
                       <Button
                         variant="text"
                         size="small"
@@ -93,6 +97,7 @@ export default function Level4() {
                       >
                         Edit
                       </Button>
+                      </Can>
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

@@ -476,8 +476,8 @@ body {
 .page-shell {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: auto;
   width: 100%;
   gap: var(--fluid-gap);
 }

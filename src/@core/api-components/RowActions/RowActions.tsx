@@ -2,6 +2,7 @@ import { Button, IconButton, Tooltip } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import { useModuleAccess } from "hooks/usePermissions";
 import "./RowActions.css";
 
 type Props = {
@@ -25,6 +26,7 @@ export default function RowActions({
   onDelete,
   deleteDisabled,
 }: Props) {
+  const { access } = useModuleAccess();
   return (
     <div className="row-actions" onClick={(e) => e.stopPropagation()}>
       {onOpen ? (
@@ -40,7 +42,7 @@ export default function RowActions({
           </Button>
         </Tooltip>
       ) : null}
-      {onEdit ? (
+      {onEdit && access.edit ? (
         <Tooltip title={editLabel}>
           <IconButton
             size="small"

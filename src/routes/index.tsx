@@ -62,6 +62,7 @@ const AssessmentResultDetail = lazy(
 const StoreBanners = lazy(() => import("pages/Store/Banners"));
 const StoreBannerEditor = lazy(() => import("pages/Store/Banners/StoreBannerEditor"));
 const StoreOrders = lazy(() => import("pages/Store/Orders"));
+const StorePreprocessing = lazy(() => import("pages/Store/Orders/StorePreprocessing"));
 const StoreOrderDetail = lazy(() => import("pages/Store/Orders/StoreOrderDetail"));
 const StorePromos = lazy(() => import("pages/Store/Promos"));
 const StorePayments = lazy(() => import("pages/Store/Payments"));
@@ -97,7 +98,7 @@ const AppDesk = lazy(() => import("pages/AppDesk"));
 // const UpdateDynamics = lazy(() => import("../@core/templates/AppModal/AddIngredients"));
 
 //Role Routes
-const Roles = lazy(() => import("pages/Roles"));
+const Roles = lazy(() => import("pages/RolesPermissions"));
 const AddRoles = lazy(() => import("pages/AddRole"));
 const UpdateRoles = lazy(() => import("pages/AddRole"));
 
@@ -156,6 +157,7 @@ export const private_routes: IRoute[] = [
   { path: "/store/banners/new", element: <StoreBannerEditor /> },
   { path: "/store/banners/:id", element: <StoreBannerEditor /> },
   { path: "/store/orders", element: <StoreOrders /> },
+  { path: "/store/preprocessing", element: <StorePreprocessing /> },
   { path: "/store/orders/:id", element: <StoreOrderDetail /> },
   { path: "/store/promos", element: <StorePromos /> },
   { path: "/store/payments", element: <StorePayments /> },

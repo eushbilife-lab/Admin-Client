@@ -6,6 +6,7 @@ import StoreImageField from "pages/Store/StoreImageField";
 import storeCategoryService from "services/storeCategory.service";
 import ToasterService from "utils/toaster.util";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import "../Store.css";
 
 type CategoryRow = {
@@ -133,6 +134,7 @@ export default function StoreCategories() {
               Cancel edit
             </Button>
           ) : null}
+          <Can module="store" action={editingId ? "edit" : "create"}>
           <Button variant="contained" disabled={saving} onClick={() => void save()}>
             {saving
               ? "Saving…"
@@ -140,6 +142,7 @@ export default function StoreCategories() {
                 ? "Update section"
                 : "Add section"}
           </Button>
+          </Can>
         </div>
       }
     >
@@ -240,6 +243,7 @@ export default function StoreCategories() {
                 <div className="store-section-list__actions">
                   <span>{row.status}</span>
                   <span>order {row.sortOrder ?? 0}</span>
+                  <Can module="store" action="edit">
                   <IconButton
                     size="small"
                     aria-label="Edit section"
@@ -247,6 +251,7 @@ export default function StoreCategories() {
                   >
                     <EditOutlinedIcon fontSize="small" />
                   </IconButton>
+                  </Can>
                   {!locked ? (
                     <ConfirmDeleteButton
                       title="Delete section"

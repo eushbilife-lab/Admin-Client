@@ -18,6 +18,8 @@ import PrintRoundedIcon from "@mui/icons-material/PrintRounded";
 import PageShell from "@core/templates/PageShell";
 import StatusChip from "@core/templates/PageShell/StatusChip";
 import CircleLoader from "@core/basic-components/CircleLoader";
+import Can from "@core/api-components/Can";
+import { usePermissions } from "hooks/usePermissions";
 import { useAppDispatch, useAppSelector } from "redux/hooks";
 import { storeOrderActions } from "redux/slices/storeOrder";
 import storeOrderService from "services/storeOrder.service";
@@ -34,8 +36,12 @@ import {
   digitsPhone,
   formatWhen,
   fulfillmentStepIndex,
-  money,
+  methodLabel,
+  moneyRs,
+  orderDiscountView,
+  orderNumberLabel,
   paymentTone,
+  statusLabel,
   statusTone,
   whatsappUrl,
 } from "./orderUi";
@@ -46,6 +52,8 @@ const FLOW = ["placed", "processing", "shipped", "delivered"] as const;
 export default function StoreOrderDetail() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  const { section } = usePermissions();
+  const canEditOrder = section("orders").edit;
   const dispatch = useAppDispatch();
   const order = useAppSelector((state) => state.storeOrder.order);
   const [loading, setLoading] = useState(true);
@@ -217,8 +225,7 @@ export default function StoreOrderDetail() {
   const customer = order.customer || {};
   const customerName = address.fullName || customer.name || "—";
   const customerPhone = address.phone || customer.phone || "";
-  const customerEmail =
-    order.contactEmail || customer.email || "—";
+  const customerEmail = order.contactEmail || customer.email || "—";
   const step = fulfillmentStepIndex(order.status);
   const next = NEXT_STATUS[order.status];
   const wa = whatsappUrl(
@@ -227,6 +234,11 @@ export default function StoreOrderDetail() {
   );
   const tel = digitsPhone(customerPhone || address.phone);
   const cancelled = order.status === "cancelled";
+  const itemCount = (order.items || []).reduce(
+    (sum: number, item: any) => sum + (Number(item.quantity) || 0),
+    0
+  );
+  const money = orderDiscountView(order);
 
   const copyOrder = async () => {
     const ok = await copyText(order.orderNumber || "");
@@ -239,516 +251,552 @@ export default function StoreOrderDetail() {
   };
 
   return (
-    <PageShell
-      kicker="Store · Orders"
-      title={order.orderNumber}
-      subtitle={`Placed ${formatWhen(order.createdAt, true)}`}
-      actions={
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
-          <Button
-            startIcon={<ArrowBackRoundedIcon />}
-            variant="outlined"
-            onClick={() => navigate("/store/orders")}
-          >
-            Back
-          </Button>
-          <Tooltip title="Copy order number">
-            <IconButton onClick={copyOrder} size="small">
-              <ContentCopyRoundedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Print">
-            <IconButton onClick={() => window.print()} size="small">
-              <PrintRoundedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <StatusChip tone={statusTone(order.status)} label={order.status} />
-          <StatusChip
-            tone={paymentTone(order.paymentStatus)}
-            label={order.paymentStatus || "unpaid"}
-          />
-        </Stack>
-      }
-    >
-      <div className="store-order-progress-card store-order-card">
-        <header className="store-order-card__head">
-          <h3>Fulfillment progress</h3>
-          {cancelled ? (
-            <StatusChip tone="danger" label="Cancelled" />
-          ) : next ? (
+    <div className="store-od">
+      <PageShell
+        kicker="Store · Orders"
+        title={orderNumberLabel(order.orderNumber)}
+        subtitle={`Placed ${formatWhen(order.createdAt, true)}`}
+        actions={
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
             <Button
-              size="small"
-              variant="contained"
-              disabled={saving}
-              onClick={() => updateStatus(next)}
+              startIcon={<ArrowBackRoundedIcon />}
+              variant="outlined"
+              onClick={() => navigate("/store/orders")}
             >
-              Advance to {next}
+              Back
             </Button>
-          ) : (
-            <StatusChip tone="ok" label="Complete" />
-          )}
-        </header>
-        <ol className={`store-order-steps${cancelled ? " is-cancelled" : ""}`}>
-          {FLOW.map((key, idx) => {
-            const done = !cancelled && step >= idx;
-            const current = !cancelled && step === idx;
-            return (
-              <li
-                key={key}
-                className={`store-order-step${done ? " is-done" : ""}${
-                  current ? " is-current" : ""
-                }`}
-              >
-                <span className="store-order-step__dot">{idx + 1}</span>
-                <span className="store-order-step__label">{key}</span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setTab(v)}
-        className="store-order-detail-tabs"
-        variant="scrollable"
-        allowScrollButtonsMobile
+            <Tooltip title="Copy order number">
+              <IconButton onClick={copyOrder} size="small">
+                <ContentCopyRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Print">
+              <IconButton onClick={() => window.print()} size="small">
+                <PrintRoundedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        }
       >
-        <Tab label="Overview" />
-        <Tab label="Timeline" />
-        <Tab label="Notes & sync" />
-      </Tabs>
-
-      {tab === 0 ? (
-        <div className="store-order-page">
-          <div className="store-order-page__main">
-            <section className="store-order-card">
-              <header className="store-order-card__head">
-                <h3>Customer</h3>
-                <div className="store-order-inline-actions">
-                  {tel ? (
-                    <Tooltip title="Call">
-                      <IconButton
-                        size="small"
-                        component="a"
-                        href={`tel:${tel}`}
-                      >
-                        <LocalPhoneRoundedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  ) : null}
-                  {wa ? (
-                    <Tooltip title="WhatsApp">
-                      <IconButton
-                        size="small"
-                        component="a"
-                        href={wa}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <ChatRoundedIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  ) : null}
-                </div>
-              </header>
-              <dl className="store-order-meta">
-                <div>
-                  <dt>Name</dt>
-                  <dd>{customerName}</dd>
-                </div>
-                <div>
-                  <dt>Phone</dt>
-                  <dd>{customerPhone || "—"}</dd>
-                </div>
-                <div>
-                  <dt>Email</dt>
-                  <dd>{customerEmail}</dd>
-                </div>
-                <div>
-                  <dt>Payment method</dt>
-                  <dd>{(order.paymentMethod || "cod").toUpperCase()}</dd>
-                </div>
-                <div>
-                  <dt>Payment status</dt>
-                  <dd>{order.paymentStatus || "unpaid"}</dd>
-                </div>
-                {order.promoCode ? (
-                  <div>
-                    <dt>Promo</dt>
-                    <dd>{order.promoCode}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>Est. delivery</dt>
-                  <dd>{order.estimatedDelivery || "3-5 Working Days"}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="store-order-card">
-              <header className="store-order-card__head">
-                <h3>Shipping address</h3>
-                <Button size="small" onClick={copyAddress}>
-                  Copy address
-                </Button>
-              </header>
-              <dl className="store-order-meta">
-                <div>
-                  <dt>Recipient</dt>
-                  <dd>{address.fullName || customerName}</dd>
-                </div>
-                <div>
-                  <dt>Phone</dt>
-                  <dd>{address.phone || customerPhone || "—"}</dd>
-                </div>
-                <div className="is-wide">
-                  <dt>Address</dt>
-                  <dd>
-                    {[address.line1, address.line2].filter(Boolean).join(", ") ||
-                      "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>City</dt>
-                  <dd>{address.city || "—"}</dd>
-                </div>
-                <div>
-                  <dt>State / Province</dt>
-                  <dd>{address.state || "—"}</dd>
-                </div>
-                <div>
-                  <dt>Postal code</dt>
-                  <dd>{address.postalCode || "—"}</dd>
-                </div>
-                <div>
-                  <dt>Country</dt>
-                  <dd>{address.country || "PK"}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="store-order-card">
-              <header className="store-order-card__head">
-                <h3>Line items</h3>
-                <span className="store-table-muted">
-                  {(order.items || []).length} item
-                  {(order.items || []).length === 1 ? "" : "s"}
-                </span>
-              </header>
-              <div className="store-order-table-wrap">
-                <table className="store-order-table">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th>Qty</th>
-                      <th>Unit</th>
-                      <th>Line total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(order.items || []).map((item: any, idx: number) => (
-                      <tr key={`${order._id}-item-${idx}`}>
-                        <td>
-                          <div className="store-order-item-cell">
-                            {item.imageUrl ? (
-                              <img
-                                src={item.imageUrl}
-                                alt=""
-                                className="store-order-item-thumb"
-                              />
-                            ) : (
-                              <div className="store-order-item-thumb is-empty" />
-                            )}
-                            <div>
-                              <div className="store-table-primary">
-                                {item.name}
-                              </div>
-                              {item.variantLabel ? (
-                                <div className="store-table-muted">
-                                  {item.variantLabel}
-                                </div>
-                              ) : null}
-                              {item.category ? (
-                                <div className="store-table-muted">
-                                  {item.category}
-                                </div>
-                              ) : null}
-                            </div>
-                          </div>
-                        </td>
-                        <td>{item.quantity}</td>
-                        <td>
-                          {money(
-                            item.unitPrice ?? item.price ?? 0,
-                            order.currency
-                          )}
-                        </td>
-                        <td>
-                          <strong>
-                            {money(item.lineTotal, order.currency)}
-                          </strong>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="store-order-summary">
-                <div>
-                  <span>Subtotal</span>
-                  <span>{money(order.subtotal, order.currency)}</span>
-                </div>
-                <div>
-                  <span>Shipping</span>
-                  <span>{money(order.shipping, order.currency)}</span>
-                </div>
-                {Number(order.discount) > 0 ? (
-                  <div>
-                    <span>
-                      Total discount
-                      {order.promoCode ? ` (${order.promoCode})` : ""}
-                    </span>
-                    <span>−{money(order.discount, order.currency)}</span>
-                  </div>
-                ) : null}
-                <div className="is-total">
-                  <span>Total</span>
-                  <span>{money(order.total, order.currency)}</span>
-                </div>
-              </div>
-            </section>
+        <section className="store-od-hero">
+          <div className="store-od-hero__main">
+            <div className="store-od-hero__chips">
+              <StatusChip
+                tone={statusTone(order.status)}
+                label={statusLabel(order.status)}
+              />
+              <StatusChip
+                tone={paymentTone(order.paymentStatus)}
+                label={order.paymentStatus || "unpaid"}
+              />
+              <span className="store-od-pill">{methodLabel(order.paymentMethod)}</span>
+            </div>
+            <p>
+              {customerName}
+              {customerPhone ? ` · ${customerPhone}` : ""}
+              {` · ${itemCount} item${itemCount === 1 ? "" : "s"}`}
+            </p>
           </div>
+          <div className="store-od-hero__total">
+            <span>Order total</span>
+            <strong>{moneyRs(order.total)}</strong>
+          </div>
+        </section>
 
-          <aside className="store-order-page__side">
-            <section className="store-order-card store-order-card--sticky">
-              <header className="store-order-card__head">
-                <h3>Manage</h3>
-              </header>
-              <div className="store-order-actions">
-                <TextField
-                  select
-                  size="small"
-                  label="Status"
-                  disabled={saving || cancelled}
-                  value={
-                    (FULFILLMENT_STATUSES as readonly string[]).includes(
-                      order.status
-                    )
-                      ? order.status
-                      : "placed"
-                  }
-                  onChange={(e) => updateStatus(e.target.value)}
-                  fullWidth
-                >
-                  {FULFILLMENT_STATUSES.map((s) => (
-                    <MenuItem key={s} value={s}>
-                      {s}
-                    </MenuItem>
-                  ))}
-                </TextField>
-                <TextField
-                  select
-                  size="small"
-                  label="Payment"
-                  disabled={saving}
-                  value={
-                    (PAYMENTS as readonly string[]).includes(order.paymentStatus)
-                      ? order.paymentStatus
-                      : "unpaid"
-                  }
-                  onChange={(e) => updatePayment(e.target.value)}
-                  fullWidth
-                >
-                  {PAYMENTS.map((s) => (
-                    <MenuItem key={s} value={s}>
-                      {s}
-                    </MenuItem>
-                  ))}
-                </TextField>
-                <div className="store-order-detail__btns">
-                  {order.paymentStatus !== "paid" &&
-                  order.paymentStatus !== "refunded" ? (
-                    <Button
-                      variant="contained"
-                      disabled={saving}
-                      onClick={() => updatePayment("paid")}
-                    >
-                      Mark paid
-                    </Button>
-                  ) : null}
-                  {payment?.canRefund ? (
-                    <Button
-                      color="error"
-                      variant="contained"
-                      disabled={saving || refunding}
-                      onClick={() => void refundXpay()}
-                    >
-                      {refunding ? "Refunding…" : "Refund via XPay"}
-                    </Button>
-                  ) : null}
-                  {payment?.id || payment?._id ? (
-                    <Button
-                      variant="outlined"
-                      onClick={() =>
-                        navigate(
-                          `/store/payments/${payment._id || payment.id}`
-                        )
-                      }
-                    >
-                      Manage payment
-                    </Button>
-                  ) : null}
-                  {next ? (
-                    <Button
-                      variant="outlined"
-                      disabled={saving}
-                      onClick={() => updateStatus(next)}
-                    >
-                      Mark {next}
-                    </Button>
-                  ) : null}
-                  {!cancelled && order.status !== "delivered" ? (
-                    <Button
-                      color="error"
-                      variant="outlined"
-                      onClick={cancelOrder}
-                      disabled={saving}
-                    >
-                      Cancel
-                    </Button>
-                  ) : null}
-                </div>
-                {payment ? (
-                  <p className="store-order-detail__cancel">
-                    XPay {payment.paymentNo} · {payment.status}
-                    {payment.providerRef ? ` · ${payment.providerRef}` : ""}
-                    {payment.refundProviderRef
-                      ? ` · refund ${payment.refundProviderRef}`
-                      : ""}
-                  </p>
-                ) : null}
-                {order.cancelReason ? (
-                  <p className="store-order-detail__cancel">
-                    Cancelled: {order.cancelReason}
-                  </p>
-                ) : null}
-              </div>
-            </section>
-          </aside>
-        </div>
-      ) : null}
-
-      {tab === 1 ? (
-        <section className="store-order-card">
-          <header className="store-order-card__head">
-            <h3>Order timeline</h3>
+        <section className="store-od-progress">
+          <header>
+            <h3>Fulfillment</h3>
+            {cancelled ? (
+              <StatusChip tone="danger" label="Cancelled" />
+            ) : next && canEditOrder ? (
+              <Button
+                size="small"
+                variant="contained"
+                disabled={saving}
+                onClick={() => updateStatus(next)}
+              >
+                Advance to {next}
+              </Button>
+            ) : (
+              <StatusChip tone="ok" label="Complete" />
+            )}
           </header>
-          <ul className="store-order-timeline">
-            {timeline.map((row) => (
-              <li key={`${row.label}-${row.at}`}>
-                <span className={`store-order-timeline__dot is-${row.tone || "info"}`} />
-                <div>
-                  <strong>{row.label}</strong>
-                  <p>{formatWhen(row.at, true)}</p>
-                  {row.label === "Cancelled" && order.cancelReason ? (
+          <ol className={`store-order-steps${cancelled ? " is-cancelled" : ""}`}>
+            {FLOW.map((key, idx) => {
+              const done = !cancelled && step >= idx;
+              const current = !cancelled && step === idx;
+              return (
+                <li
+                  key={key}
+                  className={`store-order-step${done ? " is-done" : ""}${
+                    current ? " is-current" : ""
+                  }`}
+                >
+                  <span className="store-order-step__dot">{idx + 1}</span>
+                  <span className="store-order-step__label">{key}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <Tabs
+          value={tab}
+          onChange={(_, v) => setTab(v)}
+          className="store-order-detail-tabs"
+          variant="scrollable"
+          allowScrollButtonsMobile
+        >
+          <Tab label="Overview" />
+          <Tab label="Timeline" />
+          <Tab label="Notes & sync" />
+        </Tabs>
+
+        {tab === 0 ? (
+          <div className="store-od-grid">
+            <div className="store-od-main">
+              <section className="store-od-card">
+                <header>
+                  <h3>Items</h3>
+                  <span>
+                    {(order.items || []).length} line
+                    {(order.items || []).length === 1 ? "" : "s"}
+                  </span>
+                </header>
+                <ul className="store-od-items">
+                  {(order.items || []).map((item: any, idx: number) => {
+                    const line = money.lines[idx];
+                    const cut = (line?.discount || 0) > 0;
+                    return (
+                      <li key={`${order._id}-item-${idx}`}>
+                        {item.imageUrl ? (
+                          <img src={item.imageUrl} alt="" />
+                        ) : (
+                          <div className="is-empty" />
+                        )}
+                        <div>
+                          <strong>{item.name}</strong>
+                          {item.variantLabel ? <p>{item.variantLabel}</p> : null}
+                          {item.category ? <p>{item.category}</p> : null}
+                          <p>
+                            {item.quantity} × {moneyRs(item.unitPrice ?? item.price ?? 0)}
+                          </p>
+                          {cut ? (
+                            <p className="store-od-items__cut">
+                              Gross {moneyRs(line.gross)} · Discount −
+                              {moneyRs(line.discount)} · New {moneyRs(line.payable)}
+                            </p>
+                          ) : null}
+                        </div>
+                        <div className="store-od-items__pay">
+                          <b>{moneyRs(cut ? line.payable : line?.gross ?? item.lineTotal)}</b>
+                          {cut ? <s>{moneyRs(line.gross)}</s> : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+
+              <section className="store-od-card">
+                <header>
+                  <h3>Discount</h3>
+                  <span>
+                    {money.perItem
+                      ? "On each product"
+                      : money.discount > 0
+                        ? "On order total"
+                        : "None"}
+                  </span>
+                </header>
+                {money.perItem ? (
+                  <ul className="store-od-disc">
+                    {money.lines.map((line, idx) => (
+                      <li key={`${order._id}-disc-${idx}`}>
+                        <strong>{line.name}</strong>
+                        <dl>
+                          <div>
+                            <dt>Gross</dt>
+                            <dd>{moneyRs(line.gross)}</dd>
+                          </div>
+                          <div>
+                            <dt>Discount</dt>
+                            <dd>
+                              {line.discount > 0
+                                ? `−${moneyRs(line.discount)}`
+                                : moneyRs(0)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>New price</dt>
+                            <dd>{moneyRs(line.payable)}</dd>
+                          </div>
+                        </dl>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="store-od-disc__note">
+                    {money.discount > 0
+                      ? `Discount of ${moneyRs(money.discount)} is on the order total${
+                          money.promoCode ? ` (${money.promoCode})` : ""
+                        }.`
+                      : "No discount on this order."}
+                  </p>
+                )}
+                <dl className="store-od-sum">
+                  <div>
+                    <dt>Gross</dt>
+                    <dd>{moneyRs(money.gross)}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      Discount
+                      {money.promoCode ? ` (${money.promoCode})` : ""}
+                    </dt>
+                    <dd>
+                      {money.discount > 0
+                        ? `−${moneyRs(money.discount)}`
+                        : moneyRs(0)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Shipping</dt>
+                    <dd>{moneyRs(money.shipping)}</dd>
+                  </div>
+                  <div className="is-total">
+                    <dt>Total</dt>
+                    <dd>{moneyRs(money.total)}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section className="store-od-card">
+                <header>
+                  <h3>Customer</h3>
+                  <div className="store-order-inline-actions">
+                    {tel ? (
+                      <Tooltip title="Call">
+                        <IconButton size="small" component="a" href={`tel:${tel}`}>
+                          <LocalPhoneRoundedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    ) : null}
+                    {wa ? (
+                      <Tooltip title="WhatsApp">
+                        <IconButton
+                          size="small"
+                          component="a"
+                          href={wa}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ChatRoundedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    ) : null}
+                  </div>
+                </header>
+                <dl className="store-od-meta">
+                  <div>
+                    <dt>Name</dt>
+                    <dd>{customerName}</dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{customerPhone || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{customerEmail}</dd>
+                  </div>
+                  <div>
+                    <dt>Est. delivery</dt>
+                    <dd>{order.estimatedDelivery || "3-5 Working Days"}</dd>
+                  </div>
+                  {order.promoCode ? (
+                    <div>
+                      <dt>Promo</dt>
+                      <dd>{order.promoCode}</dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </section>
+
+              <section className="store-od-card">
+                <header>
+                  <h3>Shipping address</h3>
+                  <Button size="small" onClick={copyAddress}>
+                    Copy address
+                  </Button>
+                </header>
+                <dl className="store-od-meta">
+                  <div>
+                    <dt>Recipient</dt>
+                    <dd>{address.fullName || customerName}</dd>
+                  </div>
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>{address.phone || customerPhone || "—"}</dd>
+                  </div>
+                  <div className="is-wide">
+                    <dt>Address</dt>
+                    <dd>
+                      {[address.line1, address.line2].filter(Boolean).join(", ") ||
+                        "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>City</dt>
+                    <dd>{address.city || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Province</dt>
+                    <dd>{address.state || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Postal code</dt>
+                    <dd>{address.postalCode || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Country</dt>
+                    <dd>{address.country || "PK"}</dd>
+                  </div>
+                </dl>
+              </section>
+            </div>
+
+            <aside className="store-od-side">
+              <section className="store-od-card store-od-card--sticky">
+                <header>
+                  <h3>Manage</h3>
+                </header>
+                <div className="store-order-actions">
+                  <TextField
+                    select
+                    size="small"
+                    label="Status"
+                    disabled={saving || cancelled || !canEditOrder}
+                    value={
+                      (FULFILLMENT_STATUSES as readonly string[]).includes(
+                        order.status
+                      )
+                        ? order.status
+                        : "placed"
+                    }
+                    onChange={(e) => updateStatus(e.target.value)}
+                    fullWidth
+                  >
+                    {FULFILLMENT_STATUSES.map((s) => (
+                      <MenuItem key={s} value={s}>
+                        {s}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <TextField
+                    select
+                    size="small"
+                    label="Payment"
+                    disabled={saving || !canEditOrder}
+                    value={
+                      (PAYMENTS as readonly string[]).includes(order.paymentStatus)
+                        ? order.paymentStatus
+                        : "unpaid"
+                    }
+                    onChange={(e) => updatePayment(e.target.value)}
+                    fullWidth
+                  >
+                    {PAYMENTS.map((s) => (
+                      <MenuItem key={s} value={s}>
+                        {s}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  <div className="store-order-detail__btns">
+                    {canEditOrder &&
+                    order.paymentStatus !== "paid" &&
+                    order.paymentStatus !== "refunded" ? (
+                      <Button
+                        variant="contained"
+                        disabled={saving}
+                        onClick={() => updatePayment("paid")}
+                      >
+                        Mark paid
+                      </Button>
+                    ) : null}
+                    {payment?.canRefund ? (
+                      <Can module="payments" action="edit">
+                      <Button
+                        color="error"
+                        variant="contained"
+                        disabled={saving || refunding}
+                        onClick={() => void refundXpay()}
+                      >
+                        {refunding ? "Refunding…" : "Refund via XPay"}
+                      </Button>
+                      </Can>
+                    ) : null}
+                    {payment?.id || payment?._id ? (
+                      <Button
+                        variant="outlined"
+                        onClick={() =>
+                          navigate(`/store/payments/${payment._id || payment.id}`)
+                        }
+                      >
+                        Manage payment
+                      </Button>
+                    ) : null}
+                    {next ? (
+                      <Button
+                        variant="outlined"
+                        disabled={saving}
+                        onClick={() => updateStatus(next)}
+                      >
+                        Mark {next}
+                      </Button>
+                    ) : null}
+                    {!cancelled && order.status !== "delivered" ? (
+                      <Button
+                        color="error"
+                        variant="outlined"
+                        onClick={cancelOrder}
+                        disabled={saving}
+                      >
+                        Cancel
+                      </Button>
+                    ) : null}
+                  </div>
+                  {payment ? (
                     <p className="store-order-detail__cancel">
-                      {order.cancelReason}
+                      XPay {payment.paymentNo} · {payment.status}
+                      {payment.providerRef ? ` · ${payment.providerRef}` : ""}
+                      {payment.refundProviderRef
+                        ? ` · refund ${payment.refundProviderRef}`
+                        : ""}
+                    </p>
+                  ) : null}
+                  {order.cancelReason ? (
+                    <p className="store-order-detail__cancel">
+                      Cancelled: {order.cancelReason}
                     </p>
                   ) : null}
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+              </section>
+            </aside>
+          </div>
+        ) : null}
 
-      {tab === 2 ? (
-        <div className="store-order-page store-order-page--single">
-          <section className="store-order-card">
-            <header className="store-order-card__head">
-              <h3>Admin notes</h3>
+        {tab === 1 ? (
+          <section className="store-od-card">
+            <header>
+              <h3>Order timeline</h3>
             </header>
-            <div className="store-order-actions">
-              <TextField
-                size="small"
-                label="Internal notes"
-                value={notesDraft}
-                onChange={(e) => setNotesDraft(e.target.value)}
-                multiline
-                minRows={6}
-                fullWidth
-                disabled={saving}
-                placeholder="Courier instructions, customer callbacks, warehouse notes…"
-              />
-              <div className="store-order-detail__btns">
-                <Button
-                  variant="contained"
-                  onClick={saveNotes}
-                  disabled={saving}
-                >
-                  Save notes
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={resyncWebhook}
-                  disabled={saving}
-                >
-                  Sync to partner
-                </Button>
-              </div>
-              <p className="store-table-muted">
-                Partner sync re-queues the current order snapshot to the
-                configured webhook.
-              </p>
-            </div>
+            <ul className="store-order-timeline">
+              {timeline.map((row) => (
+                <li key={`${row.label}-${row.at}`}>
+                  <span className={`store-order-timeline__dot is-${row.tone || "info"}`} />
+                  <div>
+                    <strong>{row.label}</strong>
+                    <p>{formatWhen(row.at, true)}</p>
+                    {row.label === "Cancelled" && order.cancelReason ? (
+                      <p className="store-order-detail__cancel">
+                        {order.cancelReason}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
+        ) : null}
 
-          <section className="store-order-card" style={{ marginTop: 16 }}>
-            <header className="store-order-card__head">
-              <h3>Novus sync</h3>
-            </header>
-            <dl className="store-order-meta">
-              <div>
-                <dt>Courier</dt>
-                <dd>{order.novusCourierStatus || "—"}</dd>
+        {tab === 2 ? (
+          <div className="store-od-notes">
+            <section className="store-od-card">
+              <header>
+                <h3>Admin notes</h3>
+              </header>
+              <div className="store-order-actions">
+                <TextField
+                  size="small"
+                  label="Internal notes"
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  multiline
+                  minRows={6}
+                  fullWidth
+                  disabled={saving || !canEditOrder}
+                  placeholder="Courier instructions, customer callbacks, warehouse notes…"
+                />
+                <div className="store-order-detail__btns">
+                  {canEditOrder ? (
+                  <Button variant="contained" onClick={saveNotes} disabled={saving}>
+                    Save notes
+                  </Button>
+                  ) : null}
+                  {canEditOrder ? (
+                  <Button
+                    variant="outlined"
+                    onClick={resyncWebhook}
+                    disabled={saving}
+                  >
+                    Sync to partner
+                  </Button>
+                  ) : null}
+                </div>
+                <p className="store-ol-muted">
+                  Partner sync re-queues the current order snapshot to the
+                  configured webhook.
+                </p>
               </div>
-              <div>
-                <dt>ERP status</dt>
-                <dd>{order.novusErpStatus || "—"}</dd>
-              </div>
-              <div>
-                <dt>Tracking</dt>
-                <dd>
-                  {order.novusTrackingUrl ? (
-                    <a
-                      href={order.novusTrackingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {order.novusTrackingNumber || "Open tracking"}
-                    </a>
-                  ) : (
-                    order.novusTrackingNumber || "—"
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>Last event</dt>
-                <dd>{order.novusLastEventType || "—"}</dd>
-              </div>
-              <div>
-                <dt>Last synced</dt>
-                <dd>
-                  {order.novusSyncedAt
-                    ? formatWhen(order.novusSyncedAt)
-                    : "Never — waiting for Novus write-back"}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-      ) : null}
-    </PageShell>
+            </section>
+
+            <section className="store-od-card">
+              <header>
+                <h3>Novus sync</h3>
+              </header>
+              <dl className="store-od-meta">
+                <div>
+                  <dt>Courier</dt>
+                  <dd>{order.novusCourierStatus || "—"}</dd>
+                </div>
+                <div>
+                  <dt>ERP status</dt>
+                  <dd>{order.novusErpStatus || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Tracking</dt>
+                  <dd>
+                    {order.novusTrackingUrl ? (
+                      <a
+                        href={order.novusTrackingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {order.novusTrackingNumber || "Open tracking"}
+                      </a>
+                    ) : (
+                      order.novusTrackingNumber || "—"
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Last event</dt>
+                  <dd>{order.novusLastEventType || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Last synced</dt>
+                  <dd>
+                    {order.novusSyncedAt
+                      ? formatWhen(order.novusSyncedAt)
+                      : "Never — waiting for Novus write-back"}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        ) : null}
+      </PageShell>
+    </div>
   );
 }

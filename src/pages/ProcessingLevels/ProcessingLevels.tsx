@@ -37,6 +37,7 @@ import { MODAL, modalActions } from "redux/slices/modal";
 import { processingLevelActions } from "redux/slices/processingLevel";
 import processingLevelService from "services/processingLevel.service";
 import useListQueryParams from "hooks/useListQueryParams";
+import Can from "@core/api-components/Can";
 
 export default function ProcessingLevels() {
   const dispatch = useAppDispatch();
@@ -108,9 +109,11 @@ export default function ProcessingLevels() {
         activeChip={(listQuery.status as StatusFilter) || "all"}
         onChipChange={(id) => listQuery.setStatus(id)}
         actions={
+          <Can module="processing_levels" action="create">
           <Button variant="contained" onClick={() => openEditor()}>
             Add processing level
           </Button>
+          </Can>
         }
       />
 
@@ -169,11 +172,13 @@ export default function ProcessingLevels() {
                       />
                     </StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="processing_levels" action="edit">
                       <Tooltip title="Edit">
                         <IconButton onClick={() => openEditor(row)}>
                           <EditNoteIcon />
                         </IconButton>
                       </Tooltip>
+                      </Can>
                       <ConfirmDeleteButton
                         title="Delete processing level"
                         message={`Remove “${row.name}”? Products that already use level ${row.levelValue} keep their saved value.`}

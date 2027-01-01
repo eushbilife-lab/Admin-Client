@@ -11,6 +11,7 @@ import Promisable from "services/promisable.service";
 import productService from "services/product.service";
 import { useAppDispatch } from "redux/hooks";
 import { MODAL, modalActions } from "redux/slices/modal";
+import Can from "@core/api-components/Can";
 
 const silent = { headers: { "X-Skip-Toast": "1" } };
 
@@ -58,9 +59,11 @@ export default function DietitianQueue() {
       title="Review queue"
       subtitle="Approve pending foods and finish drafts before they reach the live catalog."
       actions={
+        <Can module="catalog" action="create">
         <Button variant="contained" onClick={() => navigate("/add-product")}>
           Add food
         </Button>
+        </Can>
       }
     >
       <TableWrapper refreshing={loading && items.length > 0}>
@@ -114,6 +117,7 @@ export default function DietitianQueue() {
                         Open
                       </Button>
                       {item.kind === "pending" ? (
+                        <Can anyOf={["queue.edit", "catalog.edit"]}>
                         <Button
                           size="small"
                           variant="contained"
@@ -137,6 +141,7 @@ export default function DietitianQueue() {
                         >
                           Approve
                         </Button>
+                        </Can>
                       ) : null}
                     </StyledTableCellAction>
                   </StyledTableRow>

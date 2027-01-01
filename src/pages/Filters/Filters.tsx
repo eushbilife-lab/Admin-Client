@@ -5,6 +5,7 @@ import PageShell from "@core/templates/PageShell";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import StoreImageField from "pages/Store/StoreImageField";
 import ToasterService from "utils/toaster.util";
+import Can from "@core/api-components/Can";
 import {
   useCreateRecipeFilterMutation,
   useGetRecipeFiltersQuery,
@@ -161,9 +162,11 @@ export default function Filters() {
               Cancel
             </Button>
           ) : null}
+          <Can module="recipes" action={editingId ? "edit" : "create"}>
           <Button variant="contained" onClick={() => void save()} disabled={saving}>
             {saving ? "Saving…" : editingId ? "Update" : isDiet ? "Add diet" : "Add filter"}
           </Button>
+          </Can>
         </div>
       }
     >
@@ -256,9 +259,11 @@ export default function Filters() {
                   <strong>{item.name}</strong>
                   <span>{dietLines(item)}</span>
                 </div>
+                <Can module="recipes" action="edit">
                 <Button size="small" startIcon={<EditOutlinedIcon />} onClick={() => startDietEdit(item)}>
                   Edit
                 </Button>
+                </Can>
                 <ConfirmDeleteButton
                   title="Delete diet"
                   message={`Delete ${item.name}? It will leave the diet list and the app filters.`}
@@ -288,9 +293,11 @@ export default function Filters() {
                 {row.key} · {row.status}
               </span>
             </div>
+            <Can module="recipes" action="edit">
             <Button size="small" startIcon={<EditOutlinedIcon />} onClick={() => startEdit(row)}>
               Edit
             </Button>
+            </Can>
             <ConfirmDeleteButton
               title="Delete filter"
               message={`Delete ${row.name}? The app will stop showing it.`}

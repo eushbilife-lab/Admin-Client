@@ -31,6 +31,7 @@ import {
   type NameSort,
 } from "@core/templates/CatalogToolbar/catalogList.util";
 import "./Scores.css";
+import Can from "@core/api-components/Can";
 
 type ScoreFilter = "all" | "positive" | "negative" | "both";
 
@@ -143,9 +144,11 @@ export default function Scores() {
         activeChip={side}
         onChipChange={(id) => setSide(id as ScoreFilter)}
         actions={
+          <Can module="science" action="create">
           <Button variant="contained" onClick={() => navigate("/add-score")}>
             Add score
           </Button>
+          </Can>
         }
       />
 
@@ -220,6 +223,7 @@ export default function Scores() {
                         {(hasPos ? 1 : 0) + (hasNeg ? 1 : 0) === 1 ? "" : "s"}
                       </StyledTableCell>
                       <StyledTableCellAction>
+                        <Can module="science" action="edit">
                         <Button
                           variant="text"
                           size="small"
@@ -227,6 +231,7 @@ export default function Scores() {
                         >
                           Edit
                         </Button>
+                        </Can>
                       </StyledTableCellAction>
                     </StyledTableRow>
                   );

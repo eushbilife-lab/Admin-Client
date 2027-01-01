@@ -39,6 +39,7 @@ import {
   type StatusFilter,
 } from "@core/templates/CatalogToolbar/catalogList.util";
 import useListQueryParams from "hooks/useListQueryParams";
+import { useModuleAccess } from "hooks/usePermissions";
 
 type Props = {
   type: healthPrefernceType;
@@ -55,6 +56,7 @@ export default function PreferenceTable({
   emptyMessage,
   blurb,
 }: Props) {
+  const { access } = useModuleAccess();
   const showImage = IMAGE_TYPES.has(type);
   const dispatch = useAppDispatch();
   const { refresh, refreshLoader } = useAppSelector(
@@ -133,9 +135,11 @@ export default function PreferenceTable({
         activeChip={(listQuery.status as StatusFilter) || "all"}
         onChipChange={(id) => listQuery.setStatus(id)}
         actions={
-          <Button variant="contained" onClick={() => openEditor()}>
-            {addLabel}
-          </Button>
+          access.create ? (
+            <Button variant="contained" onClick={() => openEditor()}>
+              {addLabel}
+            </Button>
+          ) : null
         }
       />
 
@@ -221,14 +225,16 @@ export default function PreferenceTable({
                         />
                       </StyledTableCell>
                       <StyledTableCellAction>
-                        <Tooltip title="Edit">
-                          <IconButton
-                            size="small"
-                            onClick={() => openEditor(item)}
-                          >
-                            <EditNoteIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
+                        {access.edit ? (
+                          <Tooltip title="Edit">
+                            <IconButton
+                              size="small"
+                              onClick={() => openEditor(item)}
+                            >
+                              <EditNoteIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        ) : null}
                         <ConfirmDeleteButton
                           title="Delete"
                           message="Are you sure you want to delete this item?"

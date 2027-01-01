@@ -20,7 +20,7 @@ export { default } from "./AddProductForm";
 
 export const fields = (userRole: string): ReduxFormField[] => {
   return [
-    ...(userRole !== "data_entry"
+    ...(userRole !== "data_entry" && userRole !== "data-entry"
       ? [
           {
             name: "status",

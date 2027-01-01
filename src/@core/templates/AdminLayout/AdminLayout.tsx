@@ -15,11 +15,14 @@ import {
   type AdminTheme,
 } from "utils/adminPrefs.util";
 import { getSidebarGroups } from "./sidebarNav";
-import { useAppSelector } from "redux/hooks";
+import { useAppDispatch, useAppSelector } from "redux/hooks";
+import { authActions } from "redux/slices/auth";
+import http from "services/http.service";
+import { unwrapData } from "redux/api/shared/types";
 import "./AdminLayout.css";
 
-function labelForPath(pathname: string, role?: string): string {
-  const items = getSidebarGroups(role).flatMap((group) => group.items);
+function labelForPath(pathname: string, user?: Record<string, any> | null): string {
+  const items = getSidebarGroups(user || undefined).flatMap((group) => group.items);
   const exact = items.find((item) => item.path === pathname);
   if (exact) return exact.label;
   const soft = items.find(
@@ -33,6 +36,7 @@ function labelForPath(pathname: string, role?: string): string {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const user = useAppSelector((state) => state.auth.user);
+  const dispatch = useAppDispatch();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -55,8 +59,19 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [density]);
 
   useEffect(() => {
-    pushRecentPage(location.pathname, labelForPath(location.pathname, user?.role));
-  }, [location.pathname, user?.role]);
+    pushRecentPage(location.pathname, labelForPath(location.pathname, user));
+  }, [location.pathname, user]);
+
+  useEffect(() => {
+    if (!user) return;
+    void http
+      .get("/auth/me", { headers: { "X-Skip-Toast": "1" } })
+      .then((res) => {
+        const next = unwrapData<{ user: any }>(res.data)?.user;
+        if (next) dispatch(authActions.setUser(next));
+      })
+      .catch(() => undefined);
+  }, [dispatch, user?._id]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

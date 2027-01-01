@@ -30,7 +30,8 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import BlockComponent from "@core/api-components/BlockComponent";
+import Can from "@core/api-components/Can";
+import { usePermissions } from "hooks/usePermissions";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
 import { useTranslation } from "react-i18next";
 import { englishName } from "utils/localizedData.util";
@@ -67,7 +68,7 @@ export default function Product() {
   const classic = useLocation().pathname.startsWith("/catalog-2");
   const [searchParams] = useSearchParams();
   const catalogQuery = searchParams.get("q")?.trim() || "";
-  const userRole = useAppSelector((state) => state?.auth?.user?.role);
+  const { canAny } = usePermissions();
   const [activeTab, setActiveTab] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [searchInput, setSearchInput] = useState("");
@@ -121,7 +122,7 @@ export default function Product() {
   const currentFilters = activeTab === 2 ? draftFilters : filters;
   const pageSize = Number(currentFilters.page_size) || 25;
   const pageCount = Math.max(1, Math.ceil((currentCount || 0) / pageSize));
-  const showDraftTab = Boolean(userRole?.includes("admin"));
+  const showDraftTab = canAny(["catalog.edit", "queue.view", "queue.edit"]);
 
   const columns = useMemo(
     () =>
@@ -291,6 +292,7 @@ export default function Product() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="catalog-row-actions">
+              <Can module="catalog" action="edit">
               <Button
                 size="small"
                 variant="outlined"
@@ -299,6 +301,7 @@ export default function Product() {
               >
                 Manage
               </Button>
+              </Can>
               <ConfirmDeleteButton
                 title={t("Delete Product")}
                 message={t("Are you sure you want to delete this product?")}
@@ -311,7 +314,7 @@ export default function Product() {
                 }}
               />
               {activeTab === 1 ? (
-                <BlockComponent allowedRoles={["admin"]}>
+                <Can module="catalog" action="edit">
                   <Tooltip title={t("Approve")}>
                     <IconButton
                       size="small"
@@ -342,7 +345,7 @@ export default function Product() {
                       <CheckCircleOutlineIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                </BlockComponent>
+                </Can>
               ) : null}
             </div>
           </StyledTableCellAction>
@@ -507,6 +510,7 @@ export default function Product() {
       title={classic ? "Catalog 2" : "Catalog"}
       subtitle="Search and filter the list. Add food opens a separate page."
       actions={
+        <Can module="catalog" action="create">
         <Button
           variant="contained"
           startIcon={<AddIcon />}
@@ -514,6 +518,7 @@ export default function Product() {
         >
           Add food
         </Button>
+        </Can>
       }
     >
       <CatalogToolbar

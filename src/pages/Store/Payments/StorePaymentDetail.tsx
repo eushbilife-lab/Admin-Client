@@ -13,6 +13,7 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PageShell from "@core/templates/PageShell";
 import StatusChip from "@core/templates/PageShell/StatusChip";
 import CircleLoader from "@core/basic-components/CircleLoader";
+import Can from "@core/api-components/Can";
 import storePaymentService, {
   type StorePayment,
 } from "services/storePayment.service";
@@ -362,7 +363,7 @@ export default function StorePaymentDetail() {
 
             <div className="store-order-detail__btns">
               {payment.canRefund ? (
-                <>
+                <Can module="payments" action="edit">
                   <TextField
                     label="Refund reason (optional)"
                     size="small"
@@ -383,7 +384,7 @@ export default function StorePaymentDetail() {
                     Full amount only. PostEx returns the money; linked order
                     payment status becomes refunded.
                   </p>
-                </>
+                </Can>
               ) : payment.status === "refunded" ? (
                 <p className="store-pay-refund__hint">
                   This payment was already refunded on XPay.

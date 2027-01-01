@@ -70,7 +70,7 @@ export default function AdminSidebar({
     readJson<Record<string, boolean>>(OPEN_KEY, {})
   );
 
-  const groups = useMemo(() => getSidebarGroups(user?.role), [user?.role]);
+  const groups = useMemo(() => getSidebarGroups(user), [user]);
   const allFlat = useMemo(() => flattenItems(groups), [groups]);
 
   const displayName = displayNameOf(user);

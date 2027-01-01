@@ -45,6 +45,77 @@ export function moneyRs(amount: unknown) {
   })}`;
 }
 
+function moneyNum(value: unknown) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+
+export function orderLineGross(item: any) {
+  const line = moneyNum(item?.lineTotal);
+  if (line > 0) return line;
+  const qty = Math.max(1, moneyNum(item?.quantity) || 1);
+  return moneyNum((Number(item?.unitPrice ?? item?.price) || 0) * qty);
+}
+
+export function orderLineDiscount(item: any) {
+  return Math.max(0, moneyNum(item?.discount));
+}
+
+export function orderLinePayable(item: any) {
+  const gross = orderLineGross(item);
+  const discount = Math.min(gross, orderLineDiscount(item));
+  if (item?.payable != null && item.payable !== "") {
+    const payable = Math.max(0, moneyNum(item.payable));
+    if (payable > 0 || discount > 0 || gross === 0) return payable;
+  }
+  return moneyNum(gross - discount);
+}
+
+export type OrderDiscountLine = {
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  gross: number;
+  discount: number;
+  payable: number;
+};
+
+export type OrderDiscountView = {
+  lines: OrderDiscountLine[];
+  gross: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  perItem: boolean;
+  promoCode: string;
+};
+
+/** Novus stores line.discount / payable when the cut is per product; otherwise only order.discount. */
+export function orderDiscountView(order: any): OrderDiscountView {
+  const items = Array.isArray(order?.items) ? order.items : [];
+  const lines: OrderDiscountLine[] = items.map((item: any) => ({
+    name: String(item?.name || "Item"),
+    quantity: Math.max(1, Math.floor(Number(item?.quantity) || 1)),
+    unitPrice: moneyNum(item?.unitPrice ?? item?.price),
+    gross: orderLineGross(item),
+    discount: orderLineDiscount(item),
+    payable: orderLinePayable(item),
+  }));
+  const fromLines = moneyNum(lines.reduce((sum, line) => sum + line.gross, 0));
+  const gross = moneyNum(order?.subtotal) || fromLines;
+  const lineOff = moneyNum(lines.reduce((sum, line) => sum + line.discount, 0));
+  const orderOff = Math.max(0, moneyNum(order?.discount));
+  return {
+    lines,
+    gross: gross > 0 ? gross : fromLines,
+    discount: orderOff > 0 ? orderOff : lineOff,
+    shipping: Math.max(0, moneyNum(order?.shipping)),
+    total: moneyNum(order?.total),
+    perItem: lineOff > 0,
+    promoCode: String(order?.promoCode || "").trim(),
+  };
+}
+
 export function orderNumberLabel(orderNumber?: string) {
   const raw = String(orderNumber || "").trim();
   if (!raw) return "—";

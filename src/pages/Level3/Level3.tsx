@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@mui/material";
 import { englishName } from "utils/localizedData.util";
+import Can from "@core/api-components/Can";
 
 export default function Level3() {
   const dispatch = useAppDispatch();
@@ -42,9 +43,11 @@ export default function Level3() {
       title="Level 3"
       subtitle="Third-level categories nested under Level 2 groups."
       actions={
+        <Can module="taxonomy" action="create">
         <Button variant="contained" onClick={() => navigate("/add-level3")}>
           Add Level 3
         </Button>
+        </Can>
       }
     >
       <Level3Filters
@@ -84,6 +87,7 @@ export default function Level3() {
                     </StyledTableCell>
                     <StyledTableCell>{englishName(item?.categoryID)}</StyledTableCell>
                     <StyledTableCellAction>
+                      <Can module="taxonomy" action="edit">
                       <Button
                         variant="text"
                         size="small"
@@ -91,6 +95,7 @@ export default function Level3() {
                       >
                         Edit
                       </Button>
+                      </Can>
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

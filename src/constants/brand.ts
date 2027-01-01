@@ -3,6 +3,7 @@ export const BRAND = {
   short: "Eushbi",
   product: "Live",
   logo: "/EushbiLife.png",
+  logoOnDark: "/EushbiLife-header.png",
   tagline: "Every barcode, scored for real life.",
   console: "Nutrition Platform",
   lede: "The platform dietitians use to catalog foods, set daily values, flag allergens, and score labels.",

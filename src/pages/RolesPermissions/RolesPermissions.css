@@ -1,0 +1,329 @@
+.rp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rp-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.rp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rp-stat {
+  border: 1px solid var(--border, #e6e6e6);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: var(--surface, #fff);
+}
+
+.rp-stat strong {
+  display: block;
+  font-size: 1.35rem;
+}
+
+.rp-stat span,
+.rp-muted {
+  color: var(--text-secondary, #666);
+  font-size: 0.85rem;
+}
+
+.rp-tabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border, #e6e6e6);
+}
+
+.rp-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  color: var(--text-secondary, #555);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rp-tabs button em {
+  font-style: normal;
+  font-size: 0.75rem;
+  background: #eef2ee;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}
+
+.rp-tabs button.is-active {
+  color: #1f6b4a;
+  box-shadow: inset 0 -2px 0 #1f6b4a;
+}
+
+.rp-tabs button.is-active em {
+  background: #e7f3ec;
+  color: #1f6b4a;
+}
+
+.rp-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.rp-toolbar input,
+.rp-toolbar select,
+.rp-actions select {
+  min-height: 38px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  padding: 0 0.7rem;
+}
+
+.rp-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border, #eee);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rp-table th,
+.rp-table td {
+  text-align: left;
+  padding: 0.75rem 0.7rem;
+  border-bottom: 1px solid var(--border, #eee);
+  vertical-align: top;
+}
+
+.rp-table th {
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #667);
+  background: #f7faf8;
+}
+
+.rp-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  background: #eef6f1;
+  text-transform: capitalize;
+}
+
+.rp-chip.system {
+  background: #eef2f8;
+}
+
+.rp-chip.off {
+  background: #f4f4f4;
+}
+
+.rp-meter {
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.rp-meter i {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: #1f6b4a;
+  max-width: 100%;
+}
+
+.rp-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.rp-manager {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1rem;
+}
+
+.rp-role-list {
+  border: 1px solid var(--border, #eee);
+  border-radius: 12px;
+  padding: 0.4rem;
+  background: #fff;
+}
+
+.rp-role-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.65rem 0.55rem;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.rp-role-list button span {
+  color: var(--text-secondary, #666);
+  font-size: 0.78rem;
+}
+
+.rp-role-list button.is-active {
+  background: #eef6f1;
+}
+
+.rp-module {
+  border: 1px solid var(--border, #eee);
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+  background: #fff;
+}
+
+.rp-module header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  align-items: flex-start;
+}
+
+.rp-module header span {
+  display: block;
+  color: var(--text-secondary, #666);
+  font-size: 0.8rem;
+}
+
+.rp-perms {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0 0.85rem 0.85rem;
+}
+
+.rp-perm {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.rp-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rp-overview h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rp-overview p {
+  margin: 0.2rem 0 0;
+  color: var(--text-secondary, #666);
+  font-size: 0.85rem;
+}
+
+.rp-table--matrix th,
+.rp-table--matrix td {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rp-table--matrix td:first-child,
+.rp-table--matrix th:first-child {
+  text-align: left;
+}
+
+.rp-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.rp-dot.on {
+  background: #1f6b4a;
+}
+
+.rp-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+
+.rp-modal__card {
+  width: min(760px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rp-modal__card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.rp-modal-modules {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.rp-modal-modules section {
+  border: 1px solid var(--border, #eee);
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.rp-modal-modules header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.rp-modal-modules header button {
+  border: 0;
+  background: transparent;
+  color: #1f6b4a;
+  cursor: pointer;
+}
+
+.rp-modal-modules label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 900px) {
+  .rp-stats,
+  .rp-manager {
+    grid-template-columns: 1fr;
+  }
+}

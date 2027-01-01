@@ -30,6 +30,7 @@ import useListQueryParams from "hooks/useListQueryParams";
 import { useEffect, useMemo } from "react";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import ConfirmDeleteButton from "@core/api-components/ConfirmDeleteButton";
+import Can from "@core/api-components/Can";
 import ToasterService from "utils/toaster.util";
 import CatalogToolbar, {
   CatalogMetaPill,
@@ -123,9 +124,11 @@ export default function Exercises() {
             activeChip={(listQuery.status as StatusFilter) || "all"}
             onChipChange={(id) => listQuery.setStatus(id)}
             actions={
+              <Can module="science" action="create">
               <Button variant="contained" onClick={() => openEditor()}>
                 Add exercise
               </Button>
+              </Can>
             }
           />
 
@@ -206,6 +209,7 @@ export default function Exercises() {
                         </StyledTableCell>
                         <StyledTableCellAction>
                           <Box sx={{ display: "flex", gap: 0.5 }}>
+                            <Can module="science" action="edit">
                             <Tooltip title="Edit">
                               <IconButton
                                 size="small"
@@ -214,6 +218,7 @@ export default function Exercises() {
                                 <EditNoteIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>
+                            </Can>
                             <ConfirmDeleteButton
                               title="Delete exercise"
                               message={`Remove “${row.name || "this exercise"}”? Members will no longer see it.`}

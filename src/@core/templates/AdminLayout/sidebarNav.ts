@@ -42,6 +42,7 @@ import {
   MdListAlt,
 } from "react-icons/md";
 import type { IconType } from "react-icons";
+import { canAccessPath } from "routes/permissions";
 
 export type NavItem = {
   label: string;
@@ -280,6 +281,14 @@ export const sidebarGroups: NavGroup[] = [
         roles: ["admin"],
         keywords: "checkout payment xpay cart fulfillment shipping",
         hint: "Customer orders & fulfillment",
+      },
+      {
+        label: "Pre-processing",
+        path: "/store/preprocessing",
+        icon: MdFactCheck,
+        roles: ["admin"],
+        keywords: "duplicate correction hold confirmation payment review novus queue",
+        hint: "Duplicate, correction, payment, confirmation, hold",
       },
       {
         label: "Payments",
@@ -543,12 +552,12 @@ export const sidebarGroups: NavGroup[] = [
         hint: "Member consult requests",
       },
       {
-        label: "Staff",
+        label: "Roles & Permissions",
         path: "/roles",
         icon: MdSecurity,
         roles: ["admin"],
-        keywords: "admin roles permissions",
-        hint: "Admin roles",
+        keywords: "admin roles permissions staff",
+        hint: "Roles, permissions, and staff",
       },
     ],
   },
@@ -632,13 +641,15 @@ export const sidebarGroups: NavGroup[] = [
   },
 ];
 
-export function getSidebarGroups(role?: string): NavGroup[] {
+export function getSidebarGroups(userOrRole?: string | Record<string, any>): NavGroup[] {
+  const user =
+    typeof userOrRole === "string" || userOrRole == null
+      ? { role: userOrRole }
+      : userOrRole;
   return sidebarGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter(
-        (item) => !item.roles || item.roles.includes(role || "")
-      ),
+      items: group.items.filter((item) => canAccessPath(item.path, user)),
     }))
     .filter((group) => group.items.length > 0);
 }

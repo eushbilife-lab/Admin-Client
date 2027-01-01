@@ -6,6 +6,7 @@ import StatusChip from "@core/templates/PageShell/StatusChip";
 import mealPlanService from "services/mealPlan.service";
 import ToasterService from "utils/toaster.util";
 import RowActions from "@core/api-components/RowActions";
+import Can from "@core/api-components/Can";
 import "./MealPlans.css";
 
 type Recipe = { id: string; name: string; imageUrl: string; calories?: number };
@@ -84,9 +85,11 @@ export default function MealPlans() {
       title="Meal Plans"
       subtitle="Breakfast, Lunch, Dinner, and Snacks. Each section has four subheadings, a photo, and the recipes inside it."
       actions={
+        <Can module="meal_plans" action="create">
         <Button variant="contained" onClick={() => navigate("/meal-plans/new")}>
           New plan
         </Button>
+        </Can>
       }
     >
       <TextField

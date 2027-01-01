@@ -30,6 +30,7 @@ import {
   type StatusFilter,
 } from "@core/templates/CatalogToolbar/catalogList.util";
 import { englishName } from "utils/localizedData.util";
+import { useModuleAccess } from "hooks/usePermissions";
 
 export type LibraryRow = {
   _id: string;
@@ -93,6 +94,7 @@ export default function LibraryPanel({
   searchPlaceholder = "Search… (⌘K)",
   wrapPage = false,
 }: LibraryPanelProps) {
+  const { access } = useModuleAccess();
   const [localSearch, setLocalSearch] = useState("");
   const [localStatus, setLocalStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<NameSort>("az");
@@ -149,9 +151,11 @@ export default function LibraryPanel({
         activeChip={status}
         onChipChange={(id) => setStatus(id as StatusFilter)}
         actions={
-          <Button variant="contained" onClick={onAdd}>
-            {addLabel}
-          </Button>
+          access.create ? (
+            <Button variant="contained" onClick={onAdd}>
+              {addLabel}
+            </Button>
+          ) : null
         }
       />
 
@@ -220,13 +224,15 @@ export default function LibraryPanel({
                       <StyledTableCell>{row.sign || "—"}</StyledTableCell>
                     ) : null}
                     <StyledTableCellAction>
-                      <Button
-                        size="small"
-                        variant="text"
-                        onClick={() => onEdit(row)}
-                      >
-                        Edit
-                      </Button>
+                      {access.edit ? (
+                        <Button
+                          size="small"
+                          variant="text"
+                          onClick={() => onEdit(row)}
+                        >
+                          Edit
+                        </Button>
+                      ) : null}
                     </StyledTableCellAction>
                   </StyledTableRow>
                 ))}

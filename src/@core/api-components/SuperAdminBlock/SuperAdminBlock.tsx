@@ -1,16 +1,16 @@
-import BlockComponent, {
-  SUPER_ADMIN_ROLES,
-} from "@core/api-components/BlockComponent/BlockComponent";
+import { useLocation } from "react-router-dom";
+import { usePermissions } from "hooks/usePermissions";
+import { moduleForPath } from "routes/permissions";
 
-/** Only the top staff role (`admin` / `super_admin`) sees children — use for Delete. */
+/** Show children when the current page module allows delete. */
 export default function SuperAdminBlock({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <BlockComponent allowedRoles={[...SUPER_ADMIN_ROLES]}>
-      {children}
-    </BlockComponent>
-  );
+  const { pathname } = useLocation();
+  const { isSuperAdmin, section } = usePermissions();
+  const module = moduleForPath(pathname);
+  if (isSuperAdmin || (module && section(module).delete)) return <>{children}</>;
+  return null;
 }
